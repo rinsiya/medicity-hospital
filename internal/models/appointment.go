@@ -28,7 +28,7 @@ type Appointment struct {
 	MeetingLink string `gorm:"size:255"`
 
 	// Time until which the meeting link is valid.
-	MeetingExpiry *time.Time
+	MeetingExpiry time.Time
 
 	CreatedAt time.Time `gorm:"autoCreateTime"`
 	UpdatedAt time.Time `gorm:"autoUpdateTime"`

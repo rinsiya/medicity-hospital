@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Availability | MediCity</title>
+  <link rel="stylesheet" href="/static/css/stylesheet.css">
+</head>
+<body>
+  <div class="dashboard">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="MediCity Admin Dashboard">
+        <span class="brand-name"><b>✚</b> Medi<span>City</span></span>
+        <span class="brand-caption">Admin Dashboard</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#"><span class="nav-icon">▦</span>Dashboard</a>
+        <a class="active" href="#"><span class="nav-icon">▣</span>Availability</a>
+        <a href="#"><span class="nav-icon">▢</span>Appointments</a>
+        <a href="#"><span class="nav-icon">♟</span>Patients</a>
+        <a href="#"><span class="nav-icon">▧</span>Wallet</a>
+        <a href="#"><span class="nav-icon">▧</span>Messages</a>
+        <a href="#"><span class="nav-icon">▧</span>Reviews</a>
+        <a href="#"><span class="nav-icon">▣</span>Bank Account</a>
+      </nav>
+      <a class="logout" href="#"><span>⇥</span>Logout</a>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="search-tools">
+          <button class="select-patient" type="button">Patient Name <span>⌄</span></button>
+          <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search patient records..." aria-label="Search patient records"></label>
+        </div>
+        <div class="doctor-tools">
+          <button class="notification" aria-label="Notifications" type="button">♧<i></i></button>
+          <div class="doctor-info"><strong>Dr. Aris Thorne</strong><span>SENIOR CONSULTANT</span></div>
+          <div class="avatar" aria-hidden="true">AT</div>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="page-heading">
+          <div>
+            <h1>Manage Availability</h1>
+            <p>Set your working hours for next week. No appointments will schedule unless mark available time slots.</p>
+            <p class="warning">Always be cautious about marking availability</p>
+          </div>
+          <div class="today"><span>▦</span><div><small>TODAY'S DATE</small><strong>Oct 24, 2024</strong></div></div>
+        </div>
+
+        <form class="availability-form">
+          <label class="field date-field"><span>Date</span><input type="text" value="10/24/2024" aria-label="Date"></label>
+          <div class="time-fields">
+            <label class="field"><span>From</span><input type="text" value="08:00 AM" aria-label="From"></label>
+            <label class="field"><span>To</span><input type="text" value="05:00 PM" aria-label="To"></label>
+          </div>
+          <button class="add-button" type="button"><span>＋</span> Add Range</button>
+        </form>
+
+        <section class="slots-card" aria-labelledby="slots-heading">
+          <h2 id="slots-heading"><span>▢</span> Available Time Slots</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Available Time Slot</th></tr></thead>
+              <tbody>
+                <tr><td>Oct 24, 2024</td><td>08:00 AM - 10:00 AM</td></tr>
+                <tr><td>Oct 24, 2024</td><td>02:00 PM - 03:30 PM</td></tr>
+                <tr><td>Oct 25, 2024</td><td>09:00 AM - 11:00 AM</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

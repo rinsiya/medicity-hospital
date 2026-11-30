@@ -22,7 +22,6 @@ func MigrateDatabase() error {
 		&models.Address{},
 
 		&models.File{},
-		&models.DoctorProfile{},
 		&models.DoctorQualification{},
 		&models.DoctorTimeSlot{},
 		&models.BankAccount{},
@@ -31,6 +30,7 @@ func MigrateDatabase() error {
 		&models.Appointment{},
 		&models.CancelledAppointment{},
 		&models.Prescription{},
+		&models.ProfessionalExperience{},
 		&models.VitalData{},
 		&models.Message{},
 		&models.DoctorReview{},

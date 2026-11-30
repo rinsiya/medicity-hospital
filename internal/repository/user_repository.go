@@ -19,6 +19,7 @@ type UserRepository interface {
 	Update(user *models.User) error
 	GetPatientIDByUserID(userID uint) (uint, error)
 	GetUserByID(userID uint) (*models.User, error)
+	UpdateDoctor(tx *gorm.DB, user *models.User) error
 }
 
 type userRepository struct{}
@@ -161,4 +162,25 @@ func (r *userRepository) FetchUser(userID uint) (*models.User, error) {
 	}
 
 	return &user, nil
+}
+
+func (r *userRepository) UpdateDoctor(tx *gorm.DB, user *models.User) error {
+	result := tx.
+		Model(&models.User{}).
+		Where("user_id = ?", user.UserID).
+		Select(
+			"Email",
+			"Phone",
+		).
+		Updates(user)
+
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return nil
+
 }

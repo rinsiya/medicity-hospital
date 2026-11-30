@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appointment Details | MediCity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+/* Appointment details page */
+.dashboard-shell { min-height:100vh; }
+.sidebar { display:flex; flex-direction:column; min-height:100vh; }
+.nav-list { gap:9px; }
+.sidebar-bottom { margin-top:auto; padding:18px 24px 25px; }
+.sidebar-bottom a { color:#d33b3b; font-size:12px; text-decoration:none; }
+.main-content { padding-inline:22px; }
+.topbar { padding:0 4px; }
+.search-control { width:min(480px,58%); }
+.breadcrumb { display:flex; gap:9px; align-items:center; margin:18px 0 12px; color:#7b8490; font-size:12px; }
+.breadcrumb a { color:var(--navy); text-decoration:none; }
+.breadcrumb strong { color:#364351; font-weight:500; }
+.action-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; align-items:stretch; margin-bottom:18px; }
+.action-card { min-height:122px; border:1px solid var(--line); border-radius:12px; background:#fff; padding:15px 18px; }
+.primary-action { display:flex; align-items:center; justify-content:center; gap:10px; border-radius:8px; background:#07502b; color:#fff; font-size:14px; font-weight:600; text-decoration:none; }
+.meeting-card { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:linear-gradient(135deg,#e9f2ed,#e4edf5); }
+.meeting-card .eyebrow { color:#567466; font-size:10px; font-weight:700; letter-spacing:.8px; }
+.meeting-card h2 { margin:5px 0 10px; color:#173d2e; font:700 17px Manrope,sans-serif; }
+.meet-link { padding:8px 18px; border-radius:22px; color:#263542; background:white; box-shadow:0 2px 8px #193a2915; font-size:12px; text-decoration:none; }
+.meeting-card small { margin-top:8px; color:#56626a; font-size:9px; }
+.cancel-card { display:flex; flex-direction:column; justify-content:center; gap:10px; }
+.cancel-button { padding:10px 12px; border:1px solid #df3535; border-radius:7px; color:#d52d32; background:#fff; font:600 13px "DM Sans",sans-serif; cursor:pointer; }
+.policy-note { display:flex; gap:7px; color:#626b72; font-size:10px; line-height:1.45; }
+.patient-panel { display:grid; grid-template-columns:156px minmax(0,1fr); gap:18px; padding:15px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.patient-photo { display:grid; min-height:174px; place-items:center; overflow:hidden; border-radius:8px; color:#51705f; background:linear-gradient(145deg,#e7efe9,#dce5e7); font-size:50px; }
+.patient-photo img { width:100%; height:100%; object-fit:cover; }
+.patient-heading { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:0 0 17px; }
+.patient-heading h1 { color:#12482b; font-size:clamp(20px,2.3vw,28px); }
+.patient-badge { padding:4px 9px; border-radius:15px; color:#126039; background:#e3f6e9; font-size:10px; font-weight:600; }
+.patient-id { color:#8a929a; font-size:10px; }
+.info-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:15px 18px; }
+.info-item { min-width:0; }
+.info-item label { display:block; margin-bottom:4px; color:#858e97; font-size:9px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; }
+.info-item strong { color:#29323b; font-size:12px; font-weight:600; overflow-wrap:anywhere; }
+.health-row { display:flex; flex-wrap:wrap; gap:18px 24px; padding-top:13px; margin-top:13px; border-top:1px solid #e2e6e9; }
+.health-row .info-item strong { font-weight:500; }
+.history-section { margin-top:22px; padding:0 5px; }
+.section-title { display:flex; align-items:center; justify-content:space-between; margin:0 0 10px; }
+.section-title h2 { margin:0; color:#17472d; font:700 16px Manrope,sans-serif; }
+.section-title a { color:#1a5234; font-size:10px; text-decoration:none; }
+.data-table { overflow:hidden; border:1px solid #e4e8eb; border-radius:9px; background:#fff; }
+.data-table table { min-width:0; }
+.data-table thead { background:#e9ecee; }
+.data-table th { height:34px; padding:0 14px; color:#69726d; font-size:9px; }
+.data-table td { height:43px; padding:0 14px; color:#626c72; font-size:11px; }
+.data-table td:first-child,.data-table th:first-child { padding-left:22px; }
+.rx-id { color:#165436; font-weight:700; }
+.doctor-cell { display:flex; align-items:center; gap:7px; }
+.doctor-dot { display:grid; width:19px; height:19px; place-items:center; border-radius:50%; color:#126138; background:#d9f3df; font-size:8px; font-weight:700; }
+.report-name { color:#27333a; font-weight:600; }
+.file-icon { display:inline-grid; width:25px; height:27px; margin-right:7px; place-items:center; border-radius:4px; color:#c52c35; background:#fff0f0; }
+.file-meta { display:block; padding-left:34px; color:#90979e; font-size:9px; }
+.download { color:#155436; font-size:16px; text-decoration:none; }
+.complete-wrap { display:flex; justify-content:center; padding:24px 0 8px; }
+.complete-button { width:min(330px,100%); min-height:46px; border:0; border-radius:7px; color:white; background:#075b05; font:600 13px "DM Sans",sans-serif; cursor:pointer; }
+@media(max-width:900px){.dashboard-shell{grid-template-columns:155px minmax(0,1fr)}.nav-list{padding-inline:10px}.action-row{grid-template-columns:1fr 1fr}.primary-action{min-height:85px}.cancel-card{grid-column:1/-1;min-height:96px}.patient-panel{grid-template-columns:125px 1fr}.info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.dashboard-shell{grid-template-columns:1fr}.sidebar{min-height:auto}.brand{height:58px}.nav-list{padding:6px 9px}.sidebar-bottom{display:none}.main-content{padding:0 12px 20px}.topbar{gap:6px}.action-row{grid-template-columns:1fr 1fr;gap:9px}.action-card{min-height:108px;padding:12px}.meeting-card h2{font-size:14px}.cancel-card{grid-column:1/-1;min-height:auto}.patient-panel{grid-template-columns:92px 1fr;gap:12px;padding:11px}.patient-photo{min-height:120px;font-size:34px}.patient-heading{gap:6px;margin-bottom:12px}.patient-heading h1{font-size:19px}.info-grid{gap:12px}.health-row{gap:12px 18px}.data-table{overflow-x:auto}.data-table table{min-width:580px}.history-section{padding:0;margin-top:18px}}
+</style>
+</head>
+<body>
+<div class="dashboard-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-name"><span class="brand-cross">✚</span>MediCity</span><span class="brand-caption">Admin Dashboard</span></a>
+    <nav class="nav-list" aria-label="Main navigation">
+      <a class="nav-link" href="#">▦ <span>Dashboard</span></a>
+      <a class="nav-link active" href="#"><span>▣</span><span>Appointments</span></a>
+      <a class="nav-link" href="#">♧ <span>Availability</span></a>
+      <a class="nav-link" href="#">♙ <span>Patients</span></a>
+      <a class="nav-link" href="#">▧ <span>Wallet</span></a>
+      <a class="nav-link" href="#">▤ <span>Messages</span></a>
+      <a class="nav-link" href="#">☆ <span>Reviews</span></a>
+      <a class="nav-link" href="#">▣ <span>Bank Account</span></a>
+    </nav>
+    <div class="sidebar-bottom"><a href="#">⇥ &nbsp; Logout</a></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <label class="search-control"><select aria-label="Search category"><option>Patient Name</option></select><span class="search-divider"></span><span class="search-icon">⌕</span><input type="search" placeholder="Search patient records..."></label>
+      <div class="topbar-right"><button class="icon-button" aria-label="Notifications">♧<i class="notification-dot"></i></button><div class="doctor-profile"><div class="doctor-copy"><strong>Dr. Aris Thorne</strong><span>Senior Consultant</span></div><div class="avatar" aria-label="Doctor profile">AT</div></div></div>
+    </header>
+
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="#">Appointments</a><span>/</span><strong>Sarah Mitchell</strong></nav>
+
+    <section class="action-row" aria-label="Appointment actions">
+      <a class="action-card primary-action" href="#prescription">＋ &nbsp; Add New Prescription <span>›</span></a>
+      <div class="action-card meeting-card"><span class="eyebrow">JOIN CONSULTATION</span><h2>Video appointment</h2><a class="meet-link" href="#meeting">🟢 &nbsp; Join Google Meet</a><small>Link will be active 10 minutes before the start time.</small></div>
+      <div class="action-card cancel-card"><button class="cancel-button" type="button">⊗ &nbsp; Cancel Appointment</button><div class="policy-note"><span>ⓘ</span><span>Payment will be returned only if cancellation happens two days before the date of appointment.</span></div></div>
+    </section>
+
+    <section class="patient-panel" aria-labelledby="patient-name">
+      <div class="patient-photo" aria-label="Patient photo placeholder">👩🏻</div>
+      <div>
+        <div class="patient-heading"><h1 id="patient-name">Sarah Mitchell</h1><span class="patient-badge">Active Patient</span><span class="patient-id">ID: #HS-99420</span></div>
+        <div class="info-grid">
+          <div class="info-item"><label>Age / Gender</label><strong>32 Years / Female</strong></div>
+          <div class="info-item"><label>Blood Group</label><strong>O+ Positive</strong></div>
+          <div class="info-item"><label>Contact</label><strong>+1 (555) 012-3456</strong></div>
+          <div class="info-item"><label>Email</label><strong>s.mitchell@email.com</strong></div>
+        </div>
+        <div class="health-row">
+          <div class="info-item"><label>BP</label><strong>120/80 mmHg</strong></div><div class="info-item"><label>Sugar</label><strong>95 mg/dL</strong></div><div class="info-item"><label>Hb</label><strong>14.2 g/dL</strong></div><div class="info-item"><label>Cholesterol</label><strong>180 mg/dL</strong></div><div class="info-item"><label>Height</label><strong>168 cm</strong></div><div class="info-item"><label>Weight</label><strong>65 kg</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="history-section" id="prescription">
+      <div class="section-title"><h2>▧ &nbsp; Prescription History</h2><a href="#">View All</a></div>
+      <div class="data-table"><table><thead><tr><th>Date</th><th>Prescription ID</th><th>Doctor</th></tr></thead><tbody>
+        <tr><td>Today</td><td class="rx-id">RX-882103</td><td><span class="doctor-cell"><span class="doctor-dot">DS</span>Dr. Sarah Smith</span></td></tr>
+        <tr><td>Sep 28, 2023</td><td class="rx-id">RX-871142</td><td><span class="doctor-cell"><span class="doctor-dot" style="color:#6256a3;background:#eeeaff">JB</span>Dr. James Brown</span></td></tr>
+        <tr><td>Aug 12, 2023</td><td class="rx-id">RX-860012</td><td><span class="doctor-cell"><span class="doctor-dot">DS</span>Dr. Sarah Smith</span></td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section class="history-section">
+      <div class="section-title"><h2>▤ &nbsp; Laboratory Reports &amp; Files</h2><a href="#">View All</a></div>
+      <div class="data-table"><table><thead><tr><th>Date Uploaded</th><th>File Name</th><th>Remarks</th><th>Actions</th></tr></thead><tbody>
+        <tr><td>Oct 14, 2023</td><td><span class="file-icon">▤</span><span class="report-name">Full Blood Count.pdf</span><span class="file-meta">1.2 MB</span></td><td>Routine checkup, results normal.</td><td><a class="download" href="#" aria-label="Download Full Blood Count">♧</a></td></tr>
+        <tr><td>Sep 05, 2023</td><td><span class="file-icon" style="color:#17663b;background:#e8f8ec">▤</span><span class="report-name">MRI Scan Results.zip</span><span class="file-meta">45.8 MB</span></td><td>Knee assessment - lateral meniscus.</td><td><a class="download" href="#" aria-label="Download MRI Scan Results">♧</a></td></tr>
+        <tr><td>Aug 22, 2023</td><td><span class="file-icon" style="color:#6d62ae;background:#f0efff">▧</span><span class="report-name">Chest X-Ray.jpg</span><span class="file-meta">4.5 MB</span></td><td>Pre-op screening.</td><td><a class="download" href="#" aria-label="Download Chest X-Ray">♧</a></td></tr>
+      </tbody></table></div>
+    </section>
+    <div class="complete-wrap"><button class="complete-button" type="button">Consultation Completed</button></div>
+  </main>
+</div>
+</body>
+</html>

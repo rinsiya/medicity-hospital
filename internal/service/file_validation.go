@@ -15,6 +15,7 @@ func isValidFileCategory(category models.FileCategory) bool {
 		models.FileCategoryMedicalReport,
 		models.FileCategoryDoctorCertificate,
 		models.FileCategoryIdentityProof,
+		models.FileCategoryMedicalLicense,
 		models.FileCategoryExperienceProof:
 
 		return true
@@ -56,6 +57,7 @@ func validateFile(
 	case models.FileCategoryMedicalReport,
 		models.FileCategoryDoctorCertificate,
 		models.FileCategoryIdentityProof,
+		models.FileCategoryMedicalLicense,
 		models.FileCategoryExperienceProof:
 
 		allowedTypes := map[string]bool{

@@ -1,0 +1,175 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediCity — Doctor Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/dashboardd.css">
+<style>
+:root { color-scheme: light; --navy:#073b65; --ink:#17283c; --muted:#707b87; --line:#dbe1e8; --surface:#fff; --page:#f6f8fd; --green:#07502b; }
+* { box-sizing:border-box; }
+html,body { min-width:320px; min-height:100%; margin:0; color:var(--ink); font-family:"DM Sans",Arial,sans-serif; background:var(--page); }
+.dashboard-shell { width:100%; min-height:100vh; display:grid; grid-template-columns:190px minmax(0,1fr); background:var(--page); }
+.sidebar { position:relative; display:flex; flex-direction:column; background:var(--surface); border-right:1px solid #d8dee8; }
+.brand { height:76px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--navy); text-decoration:none; border-bottom:1px solid #eef0f4; }
+.brand-name { font:800 19px Manrope,sans-serif; letter-spacing:-.6px; }.brand-cross { color:#12632f; font-size:20px; margin-right:2px; }.brand-caption { margin-top:1px; color:#4d5661; font-size:10px; }
+.nav-list { display:grid; gap:14px; padding:42px 16px; }.nav-link { min-height:40px; display:flex; align-items:center; gap:11px; padding:0 11px; border-radius:6px; color:#48515c; font-size:12px; text-decoration:none; }.nav-link.active { color:#fff; background:var(--navy); font-weight:600; }.nav-icon { width:16px; height:16px; flex:0 0 16px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.logout { margin:auto 16px 16px; padding:13px 10px 0; border-top:1px solid #e1e5eb; color:#d22c2c; font-size:11px; text-decoration:none; }
+.main-content { min-width:0; padding:0 17px 24px; }.topbar { min-height:53px; display:flex; align-items:center; justify-content:space-between; gap:18px; border-bottom:1px solid #e2e7ef; }.search-control { height:34px; width:min(440px,60%); display:flex; align-items:center; padding:0 9px; border:1px solid #ccd5e2; border-radius:3px; background:#f0f4fc; color:#657080; }.search-control select,.search-control input { min-width:0; border:0; outline:0; background:transparent; color:inherit; font:400 11px "DM Sans",sans-serif; }.search-control select { width:97px; appearance:none; }.search-divider { height:18px; border-left:1px solid #cbd3df; }.search-icon { margin:0 7px; font-size:19px; line-height:1; }.search-control input { flex:1; }.search-control input::placeholder { color:#8a94a2; }
+.topbar-right { display:flex; align-items:center; height:100%; }.icon-button { position:relative; width:42px; height:34px; border:0; border-right:1px solid #dce1e9; color:#566354; background:transparent; font-size:18px; }.notification-dot { position:absolute; top:2px; right:9px; width:6px; height:6px; border-radius:50%; background:#d02228; }.doctor-profile { display:flex; align-items:center; gap:9px; padding-left:16px; }.doctor-copy { display:grid; gap:1px; text-align:right; }.doctor-copy strong { font-size:10px; }.doctor-copy span { color:var(--muted); font-size:8px; text-transform:uppercase; letter-spacing:.3px; }.avatar { width:31px; height:31px; display:grid; place-items:center; border:2px solid #d5dbe3; border-radius:9px; background:linear-gradient(145deg,#e4e9ef,#9db1c1); color:#34455a; font-size:9px; font-weight:700; }
+.welcome-row { min-height:70px; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:5px 10px 0; }h1 { margin:0; color:var(--green); font:700 clamp(20px,2vw,26px) Manrope,sans-serif; letter-spacing:-.6px; }.subtitle { max-width:600px; margin:3px 0 0; color:#66717d; font-size:12px; line-height:1.4; }.today-date { display:flex; align-items:center; gap:9px; padding:8px 11px; border:1px solid #d6ded8; border-radius:8px; background:#f1f5f2; }.date-icon { font-size:17px; }.today-date span { display:block; color:#626c78; font-size:8px; text-transform:uppercase; }.today-date strong { display:block; color:#18283d; font-size:11px; }
+.stat-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:17px; padding:5px 10px 0; }.stat-card { min-height:102px; display:flex; flex-direction:column; align-items:flex-start; padding:11px 14px; border:1px solid #d7dce3; border-radius:7px; background:#fff; }.card-icon { width:25px; height:25px; display:grid; place-items:center; margin-bottom:5px; border:1px solid #d6e2ec; border-radius:6px; color:#15538a; background:#f2f7fb; font-size:13px; }.card-icon.teal { color:#169a8c; background:#eaf8f6; border-color:#cde9e5; }.card-icon.purple { color:#5776b9; background:#f0f4fc; }.stat-label { min-height:17px; color:#626d77; font-size:9px; line-height:1.25; }.stat-card strong { margin-top:0; color:#16263b; font:700 20px Manrope,sans-serif; }
+.range-tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:22px 0 18px; padding:10px; border:1px solid #dce5f5; border-radius:5px; background:#e6efff; }.range-tabs button { min-height:31px; border:0; border-radius:4px; color:#364150; background:transparent; font:500 10px "DM Sans",sans-serif; cursor:pointer; }.range-tabs button.selected { color:white; background:var(--navy); font-weight:600; }
+.appointments-panel { overflow:hidden; border:1px solid #e2e6ea; border-radius:11px; background:white; box-shadow:0 4px 12px #263d5b0a; }.panel-heading { padding:12px 18px; border-bottom:1px solid #d9dee3; background:#f1f3f4; color:#343c3a; font:500 14px Manrope,sans-serif; }.table-wrap { overflow-x:auto; }table { width:100%; border-collapse:collapse; text-align:left; }thead { background:#f4f5f6; }th { height:31px; color:#4e555b; font-size:8px; font-weight:600; text-transform:uppercase; letter-spacing:.25px; }td { height:53px; border-bottom:1px solid #e2e5e7; color:#60676d; font-size:10px; line-height:1.3; }tbody tr:last-child td { border-bottom:0; }th:first-child,td:first-child { width:33%; padding-left:18px; }th:nth-child(2),td:nth-child(2) { width:30%; }th:last-child,td:last-child { width:23%; }.patient-name { color:#30373d; font-size:12px; font-weight:600; }.patient-id { display:block; color:#737b82; font-size:8px; }.appointment-time { display:block; color:#667079; }.time-upcoming { display:block; color:var(--green); font-weight:700; }.status { display:inline-flex; align-items:center; padding:3px 9px; border-radius:12px; font-size:8px; white-space:nowrap; }.pending { color:#075b30; background:#baf0c4; }.scheduled { color:#535c61; background:#eceff0; }.completed { color:#fff; background:#2cbd67; }.rescheduled { color:#555f64; background:#eceff0; }
+.list-footer { min-height:42px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 11px; border-top:1px solid #e0e4e8; background:#f1f3f4; color:#5c6565; font-size:9px; }.pagination { display:flex; align-items:center; gap:5px; }.pagination button { min-width:27px; height:28px; border:1px solid #d6dce0; border-radius:5px; color:#5d656b; background:transparent; font:500 10px "DM Sans",sans-serif; }.pagination button.current { border-color:var(--green); color:white; background:var(--green); }
+.insight-card { width:min(390px,70%); min-height:88px; display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:17px 0 0 16px; padding:14px 16px; border:1px solid #d8dedb; border-radius:15px; background:#fff; }.insight-title { align-self:center; color:#20272d; font:600 13px Manrope,sans-serif; }.insight-stats { display:grid; gap:7px; }.insight-row { display:flex; justify-content:space-between; gap:16px; color:#323a3c; font-size:9px; }.insight-row strong { font-weight:600; }
+@media(max-width:760px) { .dashboard-shell { grid-template-columns:1fr; }.sidebar { border-right:0; border-bottom:1px solid #d8dee8; }.brand { height:62px; align-items:flex-start; padding-left:18px; }.nav-list { display:flex; overflow-x:auto; gap:5px; padding:7px 10px; }.nav-link { min-width:max-content; min-height:35px; padding:0 10px; }.logout { display:none; }.main-content { padding:0 12px 20px; }.topbar { min-height:55px; }.search-control { width:min(440px,58%); }.doctor-copy { display:none; }.doctor-profile { padding-left:10px; }.stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }.stat-card { min-height:96px; }.range-tabs { margin:14px 0; }.insight-card { width:min(390px,100%); margin-left:0; } }
+@media(max-width:430px) { .welcome-row { align-items:flex-start; flex-direction:column; gap:10px; padding:14px 2px 10px; }.today-date { align-self:flex-start; }.search-control { width:calc(100% - 75px); }.search-control select { width:80px; font-size:9px; }.search-control input { font-size:9px; }.stat-grid { padding-inline:0; }.range-tabs { gap:2px; padding:6px; }.range-tabs button { font-size:9px; }.panel-heading { padding:11px 12px; }th:first-child,td:first-child { padding-left:10px; }table { min-width:470px; }.insight-card { grid-template-columns:1fr 1fr; padding:12px; } }
+  </style></head>
+<body>
+  <div class="dashboard-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard" aria-label="MediCity admin dashboard">
+        <span class="brand-name"><span class="brand-cross">✚</span>MediCity</span>
+        <span class="brand-caption">Doctor Dashboard</span>
+      </a>
+      <nav class="nav-list" aria-label="Main navigation">
+        <a class="nav-link " href="/doctor/dashboard"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg>Dashboard</a>
+        <a class="nav-link active" href="#appointments"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h3M8 17h6"/></svg>Appointments</a>
+        <a class="nav-link" href="/doctor/availability"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M12 12v4l2.5 1.5"/></svg>Availability</a>
+        <a class="nav-link" href="/doctor/patients"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16 4.5a3.5 3.5 0 0 1 0 6.8M17 15h1a3 3 0 0 1 3 3v2"/></svg>Patients</a>
+        <a class="nav-link" href="/doctor/wallet"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M7 5V3h12v2M15.5 14h2"/><circle cx="15" cy="14" r=".5"/></svg>Wallet</a>
+        <a class="nav-link" href="/doctor/messages"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2 1.2-4.2A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>Messages</a>
+        <a class="nav-link" href="/doctor/reviews"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>Reviews</a>
+        <a class="nav-link" href="/doctor/bank"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-5 9 5H3ZM5 10v8M9 10v8M15 10v8M19 10v8M3 21h18M4 18h16"/></svg>Bank Account</a>
+      </nav>
+    </aside>
+
+  <main class="main-content" id="dashboard">
+      <header class="topbar">
+        <div class="search-control">
+          <label class="sr-only" for="search">Search patient records</label>
+          <select aria-label="Search category"><option>Patient Name</option><option>Appointment ID</option></select>
+          <span class="search-divider"></span>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="search" type="search" placeholder="Search patient records...">
+        </div>
+        <div class="topbar-right">
+          <button class="icon-button notification" aria-label="Notifications">♧<span class="notification-dot"></span></button>
+          <div class="doctor-profile">
+            <div class="doctor-copy"><strong>Dr.{{.doctor.FirstName}} {{.doctor.LastName}}</strong><span>{{.doctor.ProfessionalRole}}</span></div>
+            <div class="avatar" aria-label="Doctor profile photo"> 
+              <img class="avatar" aria-label="Doctor profile photo" src="{{.profilePhoto}}" alt="Dr.{{.doctor.FirstName}} {{.doctor.LastName}}" id="profileAvatarImg">
+</div>
+          </div>
+        </div>
+      </header>
+
+      <section class="welcome-row"><div><h1>Appointments</h1><p class="subtitle">Manage your daily schedule, review patient history, and organize follow-up<br class="desktop-break"> consultations with clinical precision.</p></div><div class="today-date"><span class="date-icon">▣</span><div><span>Today's date</span><strong>Oct 24, 2024</strong></div></div></section>
+      <section class="stat-grid" aria-label="Appointment overview">
+        <article class="stat-card"><span class="card-icon">♧</span><span class="stat-label">Total Appointments today</span><strong>48</strong></article>
+        <article class="stat-card"><span class="card-icon teal">◉</span><span class="stat-label">Completed</span><strong>18</strong></article>
+        <article class="stat-card"><span class="card-icon purple">♟</span><span class="stat-label">Pending Consultations</span><strong>24</strong></article>
+        <article class="stat-card"> 
+        <div class="insight-title">monthly appointment
+          Insight</div><div class="insight-stats">
+                <div class="insight-row">
+                    <span>Consultations</span>
+                    <strong>120</strong></div>
+                    <div class="insight-row">
+                        <span>Cancelled yourself</span>
+                        <strong>10</strong></div>
+                        <div class="insight-row">
+                            <span>Cancelled by patients</span>
+                            <strong>5</strong></div></div>
+                     
+    </article>
+    </section>
+      <nav class="range-tabs" aria-label="Appointment date range"><button class="selected">Today</button><button>Last Week</button><button>Last Month</button><button>Last Year</button></nav>
+      <section class="appointments-panel" aria-labelledby="appointments-heading">
+        <div class="panel-heading" id="appointments-heading">APPOINTMENTS</div>
+        <div class="table-wrap">
+           <table>
+  <thead>
+    <tr>
+      <th>Patient Name</th>
+      <th>Date &amp; Time</th>
+      <th>Meeting Expiry</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{range .appointments}}
+    <tr class="appointment-row" data-id="{{.appointment_id}}" tabindex="0">
+      <td>
+        <span class="patient-name">{{.PatientName}}</span>
+        <span class="patient-id">ID: #{{.PatientID}}</span>
+      </td>
+      <td>
+        <span class="appointment-time">{{.DateTime.Format "Today, Jan 02"}}</span>
+        <span class="time-upcoming">{{.DateTime.Format "03:04 PM"}}</span>
+      </td>
+      <td>{{.MeetingExpiry}}</td>
+      <td>
+        <span class="status {{.Status}}">{{.Status}}</span>
+      </td>
+    </tr>
+    {{else}}
+    <tr>
+      <td colspan="4">No appointments found.</td>
+    </tr>
+    {{end}}
+  </tbody>
+</table>
+</div><footer class="list-footer">
+        {{with .pagination}}
+
+    <span>Showing {{.current_page}} of {{.total_pages}} ({{.total_items}} appointments)</span>
+    <div class="pagination" aria-label="Pagination">
+       
+
+{{if gt .current_page 1}}
+    <a href="?page={{.previous_page}}&pageSize={{.page_size}}">        <button aria-label="Previous page">{{.previous_page}}</button>
+</a>
+  {{end}}
+        <button class="current">{{.current_page}}</button>
+
+  {{if lt .current_page .total_pages}}
+    <a href="?page={{.next_page}}&pageSize={{.page_size}}">        <button aria-label="Next page">{{.next_page}}</button>
+</a>
+  {{end}}
+</div>
+{{end}}
+
+
+
+    </div></footer></section>
+
+    </main>
+  </div>
+  <script>
+
+
+  document.querySelectorAll(".appointment-row").forEach((row) => {
+    function openAppointment() {
+      const id = row.dataset.id;
+      window.location.href =
+        `/doctor/appointments/details?id=${encodeURIComponent(id)}`;
+    }
+
+    row.addEventListener("click", openAppointment);
+    row.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openAppointment();
+      }
+    });
+  });
+  
+</script>
+</body>
+</html>

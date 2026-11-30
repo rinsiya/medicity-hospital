@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCity - Doctor Verification</title>
+    <link rel="stylesheet" href="/static/css/doctor-verification.css">
+</head>
+
+<body>
+
+    <header class="topbar">
+        
+        <section class="brand">
+            <div class="brand-logo"><span>+</span>MediCity</div><a href="/doctor/logout" class="logout-link">
+            <button class="signout-btn" type="button">Sign out</button></a>
+        
+        </section>
+
+    </header>
+
+    <main>
+        
+
+        <section class="page-container">
+
+            <div class="page-heading">
+                <h1>Doctor Verification</h1>
+                <p>
+                    Complete your professional profile and upload required medical credentials to<br>
+                    activate your practitioner dashboard and start accepting appointments.
+                </p>
+            </div>
+
+            <!-- Verification status -->
+            <div class="pending-card">
+                <div class="shield">♡</div>
+                <div>
+                    <strong>Access Pending Verification</strong>
+                    <small>Your documents are currently under review by our medical board.</small>
+                </div>
+            </div>
+
+            <!-- Registration / Personal Details -->
+            <section class="card registration-card">
+                <h2>Registration Details</h2>
+                <p class="section-subtitle">Your registered contact details and professional profile information.</p>
+
+                <div class="details-grid">
+                    <div>
+                        <label>NAME</label>
+                        <span class="name-value"></span>
+                    </div>
+
+                    <div>
+                        <label>EMAIL ADDRESS</label>
+                        <span class="email-value"></span>
+                    </div>
+
+                    <div>
+                        <label>CONTACT NUMBER</label>
+                        <span class="phone-value"></span>
+                    </div>
+
+                    <div>
+                        <label>PROFILE PHOTO</label>
+                        <input type="file" id="profilePhoto" accept="image/png,image/jpeg">
+                    </div>
+                </div>
+<form id="doctorProfileForm" enctype="multipart/form-data" type="POST">
+                <div class="form-grid">
+                    <div>
+                        <label>DEPARTMENT</label>
+                        <select id="department">
+                            <option value="">Select Department</option>
+                        </select>
+                    </div>          
+
+                    <div>       
+                        <label>PROFESSIONAL ROLE</label>
+                        <input type="text" id="professionalRole" name="professional_role"
+                            placeholder="Eg. Senior cardiologist">
+                    </div>
+
+                    <div>
+                        <label>HOSPITAL ADDRESS</label>
+                        <input type="text" id="hospitalAddress" name="hospital_address"
+                            placeholder="Eg: Metro Hospital, Calicut">
+                    </div>
+                </div>
+            <!-- Document Upload -->
+            <section class="card upload-card">
+                <h2>Document Upload</h2>
+                <p class="section-subtitle">
+                    Add the certificates and supporting documents required for verification.
+                </p>
+
+                <div class="document-form">
+
+                    <div>
+                        <label>DOCUMENT CATEGORY</label>
+                        <select id="documentCategory">
+                            <option value="">Select document type</option>
+                            <option value="doctor_certificate">Medical Certificate</option>
+                            <option value="identity_proof">Identity Proof</option>
+                            <option value="experience_proof">Proof of Experience</option>
+                        </select>
+                    </div>
+<br>
+                    <div>
+                        <label>REMARKS</label>
+                        <input type="text" id="documentRemarks" placeholder="Eg. MBBS Certificate">
+                    </div>
+<br>
+                    <div class="document-file-field">
+                        <label>CHOOSE FILE</label>
+
+                        <div class="upload-box" id="uploadBox">
+                            <div class="upload-icon">♙</div>
+                            <strong>
+                                Choose Certificate / Proof
+                            </strong>
+                            <small>
+                                PDF, DOC, DOCX, JPG, JPEG, PNG (Max 5MB)
+                            </small>
+                        </div>
+
+                        <input type="file" id="documentFile" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" hidden>
+                    </div>
+
+                    <div class="document-add-button">
+                        <button class="small-green-btn" type="button" id="addDocumentBtn">
+                            ＋ Add Document
+                        </button>
+                    </div>
+
+                </div>
+
+                <div class="tag-row" id="documentList"></div>
+            </section>
+
+            <!-- Qualifications and Experience -->
+            <section class="card qualifications-card">
+                <h2>Add Experience Here</h2>
+                <p class="section-subtitle">
+                    Add and manage your professional experience.
+                </p>
+
+                <div class="experience-years">
+                    <label>YEARS OF EXPERIENCE</label>
+                    <input type="number" id="experience" name="experience" placeholder="e.g. 12">
+                </div>
+
+                <div class="experience-form">
+                    <div>
+                        <label>
+                            PROFESSIONAL EXPERIENCE:
+                            <span>[Add all experience in descending order of time, in the given format : General physician&#10;2018-2020 - ABC Hospital ]</span>
+                        </label>
+
+                        <textarea id="professionalExperience"
+                            placeholder="General physician&#10;2018-2020 - ABC Hospital"></textarea>
+                    </div>
+
+                    <button class="small-green-btn" type="button" id="addExperienceBtn">
+                        ＋ Add Experience
+                    </button>
+                </div>
+
+                <div class="experience-tags">
+                    <div id="experienceList"></div>
+                </div>
+            </section>
+
+            <!-- Final Confirmation -->
+            <section class="card confirmation-card">
+                <h2>Final Confirmation</h2>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="confirmationCheckbox">
+
+                    <span>
+                        All the given proofs and data are true as per my
+                        knowledge and medical license.
+                    </span>
+                </label>
+<button type="submit" class="primary-btn submit-btn" id="submitVerificationBtn">
+                    Update profile <span>▷</span></button>
+                <button class="primary-btn submit-btn" type="button" id="submitVerificationBtn">
+                    Submit for Verification <span>▷</span>
+                </button>
+            </form>
+   
+
+                <div class="confirmation-note">
+                    ◷ Usually takes 2-3 business days.
+                </div>
+            </section>
+
+        </section>
+    </main>
+
+    <footer>
+        © 2026 MediCity Hospital. All Rights Reserved.
+    </footer>
+    <script>
+
+        // Qualifications added by the doctor.
+        // These are NOT saved to the database yet.
+        let qualifications = [];
+        let experiences = [];
+        let documents = [];
+
+        document
+            .getElementById("uploadBox")
+            .addEventListener("click", function () {
+
+                document
+                    .getElementById("documentFile")
+                    .click();
+            });
+
+        document
+            .getElementById("documentFile")
+            .addEventListener("change", function () {
+
+                const file = this.files[0];
+
+                if (!file) {
+                    return;
+                }
+
+                console.log("Selected file:", file.name);
+            });
+
+        document
+            .getElementById("addDocumentBtn")
+            .addEventListener("click", addDocument);
+
+        function addDocument() {
+
+            const fileInput =
+                document.getElementById("documentFile");
+
+            const category =
+                document.getElementById("documentCategory").value;
+
+            const remarks =
+                document.getElementById("documentRemarks").value.trim();
+
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showError("Please select a file.");
+                return;
+            }
+
+            if (!category) {
+                showError("Please select the document type.");
+                return;
+            }
+
+            if (!remarks) {
+                showError("Please enter remarks.");
+                return;
+            }
+
+            // Maximum 5 MB
+            const maxSize = 5 * 1024 * 1024;
+
+            if (file.size > maxSize) {
+                showError("File size must not exceed 5 MB.");
+                return;
+            }
+
+            const allowedTypes = [
+                "application/pdf",
+                "application/msword",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "image/jpeg",
+                "image/png"
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+                showError(
+                    "Only PDF, DOC, DOCX, JPG, JPEG and PNG files are allowed."
+                );
+                return;
+            }
+
+            documents.push({
+                file: file,
+                category: category,
+                remarks: remarks
+            });
+
+            renderDocuments();
+
+            // Clear inputs
+            fileInput.value = "";
+            document.getElementById("documentCategory").value = "";
+            document.getElementById("documentRemarks").value = "";
+        }
+
+
+function renderDocuments() {
+
+    const documentList = document.getElementById("documentList");
+
+    documentList.innerHTML = "";
+
+    documents.forEach((doc, index) => {
+
+        const item = document.createElement("div");
+
+        item.className = "document-item";
+
+        item.innerHTML = `
+            <div>
+                <strong>${doc.file.name}</strong>
+                <small>
+                    ${formatDocumentCategory(doc.category)}
+                    ${doc.remarks ? " - " + doc.remarks : ""}
+                </small>
+            </div>
+
+            <button
+                type="button"
+                onclick="removeDocument(${index})">
+                ×
+            </button>
+        `;
+
+        documentList.appendChild(item);
+    });
+}
+        function formatDocumentCategory(category) {
+
+            switch (category) {
+
+                case "doctor_certificate":
+                    return "Medical Certificate";
+
+                case "identity_proof":
+                    return "Identity Proof";
+
+                case "experience_proof":
+                    return "Proof of Experience";
+
+                default:
+                    return category;
+            }
+        }
+
+        function removeDocument(index) {
+
+            documents.splice(index, 1);
+
+            renderDocuments();
+        }
+
+        documents.forEach((document) => {
+
+            formData.append(
+                "documents",
+                document.file
+            );
+
+            formData.append(
+                "document_categories",
+                document.category
+            );
+
+            formData.append(
+                "document_remarks",
+                document.remarks
+            );
+        });
+        document
+            .getElementById("addQualificationBtn")
+            .addEventListener("click", addQualification);
+
+        document
+            .getElementById("addExperienceBtn")
+            .addEventListener("click", addExperience);
+
+        function addExperience() {
+
+            const experience =
+                document.getElementById("professionalExperience").value.trim();
+
+            if (!experience) {
+                showError("Please enter your professional experience.");
+                return;
+            }
+
+            // Add experience to JavaScript array
+            experiences.push({
+                experience: experience
+            });
+
+            // Display experiences
+            renderExperiences();
+
+            // Clear textarea
+            document.getElementById("professionalExperience").value = "";
+        }
+
+        function renderExperiences() {
+
+            const experienceList =
+                document.getElementById("experienceList");
+
+            experienceList.innerHTML = "";
+
+            experiences.forEach((item, index) => {
+
+                const tag = document.createElement("div");
+
+                tag.className = "experience-tag";
+
+                tag.innerHTML = `
+            <div>
+                ${item.experience.replace(/\n/g, "<br>")}
+            </div>
+
+            <b
+                onclick="removeExperience(${index})"
+                style="cursor:pointer;"
+                title="Remove">
+                ×
+            </b>
+        `;
+
+                experienceList.appendChild(tag);
+            });
+        }
+
+
+        function removeExperience(index) {
+
+            experiences.splice(index, 1);
+
+            renderExperiences();
+        }
+        function addQualification() {
+
+            const qualification =
+                document.getElementById("qualification").value.trim();
+
+            const specialisation =
+                document.getElementById("specialisation").value.trim();
+
+            const university =
+                document.getElementById("university").value.trim();
+
+            const year =
+                document.getElementById("qualificationYear").value.trim();
+
+
+            // Validation
+            if (!qualification) {
+                showError("Please select a qualification.");
+                return;
+            }
+
+            if (!specialisation) {
+                showError("Please enter the branch or specialisation.");
+                return;
+            }
+
+            if (!university) {
+                showError("Please enter the university.");
+                return;
+            }
+
+            if (!year) {
+                showError("Please enter the year of study.");
+                return;
+            }
+
+
+            // Create temporary qualification object
+            const newQualification = {
+                qualification: qualification,
+                specialisation: specialisation,
+                university: university,
+                year: Number(year)
+            };
+
+
+            // Add to JavaScript array
+            qualifications.push(newQualification);
+
+
+            // Display it on the page
+            renderQualifications();
+
+
+            // Clear the form
+            document.getElementById("qualification").value = "";
+            document.getElementById("specialisation").value = "";
+            document.getElementById("university").value = "";
+            document.getElementById("qualificationYear").value = "";
+        }
+
+
+        function renderQualifications() {
+
+            const qualificationList =
+                document.getElementById("qualificationList");
+
+            qualificationList.innerHTML = "";
+
+
+            qualifications.forEach((item, index) => {
+
+                const tag = document.createElement("span");
+
+                tag.className = "tag";
+
+                tag.innerHTML = `
+            ${item.qualification} in ${item.specialisation}<br>university:
+            ${item.university} , year: ${item.year}
+            <b
+                onclick="removeQualification(${index})"
+                style="cursor:pointer;"
+                title="Remove"
+            >
+                ×
+            </b>
+        `;
+
+                qualificationList.appendChild(tag);
+            });
+        }
+
+
+        function removeQualification(index) {
+
+            qualifications.splice(index, 1);
+
+            renderQualifications();
+        }
+
+
+        document.addEventListener("DOMContentLoaded", async () => {
+
+            await Promise.all([
+                loadDoctorProfile(),
+                loadDepartments(),
+
+            ]);
+
+        });
+  
+        document.getElementById("submitVerificationBtn")
+            .addEventListener("click", submitForVerification);
+
+
+        async function submitForVerification() {
+
+            const confirmed =
+                document.getElementById("confirmationCheckbox").checked;
+
+            if (!confirmed) {
+                showError(
+                    "Please confirm that all the information and documents are true."
+                );
+                return;
+            }
+
+            if (qualifications.length === 0) {
+                showError(
+                    "Please add at least one professional qualification."
+                );
+                return;
+            }
+
+            const department =
+                document.getElementById("department").value;
+
+            const professionalRole =
+                document.getElementById("professionalRole").value.trim();
+
+            const hospitalAddress =
+                document.getElementById("hospitalAddress").value.trim();
+
+            const experience =
+                document.getElementById("experience").value.trim();
+
+            const profilePhoto =
+                document.getElementById("profilePhoto").files[0];
+
+
+            if (!department) {
+                showError("Please select a department.");
+                return;
+            }
+
+            if (!professionalRole) {
+                showError("Please enter your professional role.");
+                return;
+            }
+
+
+
+            if (!profilePhoto) {
+                showError("Please select a profile photo.");
+                return;
+            }
+
+            if (!experience) {
+                showError("Please enter your years of experience.");
+                return;
+            }
+            if (experiences.length === 0) {
+                showError("Please add at least one professional experience.");
+                return;
+            }
+            const formData = new FormData();
+
+            formData.append(
+                "department_id",
+                department
+            );
+
+            formData.append(
+                "professional_role",
+                professionalRole
+            );
+
+            formData.append(
+                "hospital_address",
+                hospitalAddress
+            );
+
+            formData.append(
+                "experience",
+                experience
+            );
+
+
+            formData.append(
+                "qualifications",
+                JSON.stringify(qualifications)
+            );
+
+            formData.append(
+                "file",
+                profilePhoto
+            );
+
+            formData.append(
+                "experiences",
+                JSON.stringify(experiences)
+            );
+
+            documents.forEach((document) => {
+
+                formData.append(
+                    "documents",
+                    document.file
+                );
+
+                formData.append(
+                    "document_categories",
+                    document.category
+                );
+
+                formData.append(
+                    "document_remarks",
+                    document.remarks
+                );
+            })
+            try {
+
+                const response = await fetch(
+                    "/doctor/submit-verification",
+                    {
+                        method: "POST",
+                        credentials: "include",
+                        body: formData
+                    }
+                );
+
+    const data = await response.json();
+
+if (!response.ok || !data.success) {
+    throw new Error(
+        data.message || "Failed to submit verification."
+    );
+}
+
+// Save messages so the next page can display them
+if (data.message && data.message.length > 0) {
+    sessionStorage.setItem(
+        "profileUpdateMessages",
+        JSON.stringify(data.message)
+    );
+} else {
+    sessionStorage.removeItem("profileUpdateMessages");
+}
+
+window.location.href = "/doctor/verification-pending";
+            } catch (error) {
+
+                console.error(
+                    "Verification submission error:",
+                    error
+                );
+
+                showError(error.message);
+            }
+        }
+
+function validateDoctorForm() {
+
+    const department =
+        document.getElementById("department").value.trim();
+
+    const professionalRole =
+        document.getElementById("professionalRole").value.trim();
+
+    const hospitalAddress =
+        document.getElementById("hospitalAddress").value.trim();
+
+
+    const experience =
+        document.getElementById("experience").value.trim();
+
+    const profilePhoto =
+        document.getElementById("profilePhoto").files[0];
+
+    const confirmationCheckbox =
+        document.getElementById("confirmationCheckbox").checked;
+
+
+    // Department
+    if (!department) {
+        showError("Please select a department.");
+        document.getElementById("department").focus();
+        return false;
+    }
+
+    // Professional role
+    if (!professionalRole) {
+        showError("Please enter your professional role.");
+        document.getElementById("professionalRole").focus();
+        return false;
+    }
+
+    // Hospital address
+    if (!hospitalAddress) {
+        showError("Please enter the hospital address.");
+        document.getElementById("hospitalAddress").focus();
+        return false;
+    }
+
+
+    // Profile photo
+    if (!profilePhoto) {
+        showError("Please select a profile photo.");
+        document.getElementById("profilePhoto").focus();
+        return false;
+    }
+
+    // Experience years
+    if (!experience) {
+        showError("Please enter your years of experience.");
+        document.getElementById("experience").focus();
+        return false;
+    }
+
+    if (Number(experience) < 0) {
+        showError("Years of experience cannot be negative.");
+        document.getElementById("experience").focus();
+        return false;
+    }
+
+    // Qualifications
+    if (qualifications.length === 0) {
+        showError("Please add at least one professional qualification.");
+        return false;
+    }
+
+    // Professional experience
+    if (experiences.length === 0) {
+        showError("Please add at least one professional experience.");
+        return false;
+    }
+
+    // Confirmation
+    if (!confirmationCheckbox) {
+        showError(
+            "Please confirm that all the information and documents are true."
+        );
+        document.getElementById("confirmationCheckbox").focus();
+        return false;
+    }
+
+    return true;
+}
+
+
+    </script>
+</body>
+
+</html>

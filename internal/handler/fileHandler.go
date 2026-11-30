@@ -13,6 +13,7 @@ import (
 type FileHandler interface {
 	GetRecentMedicalFiles(c *gin.Context)
 	UploadFile(c *gin.Context)
+	DeleteFile(c *gin.Context)
 }
 
 type fileHandler struct {
@@ -43,6 +44,23 @@ func (h *fileHandler) GetRecentMedicalFiles(c *gin.Context) {
 		"success": true,
 		"data":    files,
 	})
+}
+
+func (h *fileHandler) DeleteFile(c *gin.Context) {
+	err := h.fileService.DeleteFile(c.Request.Context(), c.Param("fileID"))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"success": false,
+			"message": "Failed to delete file",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"message": "File deleted successfully",
+	})
+
 }
 
 func (h *fileHandler) UploadFile(c *gin.Context) {
@@ -90,7 +108,7 @@ func (h *fileHandler) UploadFile(c *gin.Context) {
 		userID,
 		category,
 		file,
-		header,
+		header, "",
 	)
 
 	if err != nil {
@@ -115,8 +133,8 @@ func isValidCategory(category models.FileCategory) bool {
 		models.FileCategoryMedicalReport,
 		models.FileCategoryDoctorCertificate,
 		models.FileCategoryIdentityProof,
-		models.FileCategoryExperienceProof:
-
+		models.FileCategoryExperienceProof,
+		models.FileCategoryMedicalLicense:
 		return true
 
 	default:
@@ -124,10 +142,7 @@ func isValidCategory(category models.FileCategory) bool {
 	}
 }
 
-func validateFile(
-	category models.FileCategory,
-	header *multipart.FileHeader,
-) error {
+func validateFile(category models.FileCategory, header *multipart.FileHeader) error {
 
 	const maxSize = 10 << 20 // 10 MB
 

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Professional experience | MediCity</title><link rel="stylesheet" href="/static/css/doctor-verification.css"></head>
+<body><header class="topbar"><a class="brand" href="profile-setup.html"><span class="brand-mark">+</span>MediCity</a><span class="step-label">Doctor verification</span></header>
+<main class="shell"><div class="intro"><p class="eyebrow">PRACTITIONER ONBOARDING</p><h1>Add your professional experience</h1><p>List your previous and current roles, starting with your most recent.</p></div>
+<nav class="steps" aria-label="Onboarding progress"><span class="done"><b>✓</b> Profile</span><span class="done"><b>✓</b> Certificates</span><span class="active"><b>3</b> Experience</span></nav>
+<section class="panel form-panel"><div class="panel-title"><div><h2>Work history</h2><p>Add at least one role to continue. You can edit this information later.</p></div></div>
+    <div id="formError" class="error-message" role="alert" aria-live="polite" hidden></div>
+    <form id="experienceForm" class="panel form-panel" method="post" action="/doctor/completeProfile3">
+
+    <div class="form-grid">
+    
+    <label>Job title / professional role <span>*</span>
+    <input id="expRole" placeholder="e.g. General Physician" name="jobTitle"></label>
+    <label>Period<span>*</span>
+        <input name="period" id="expPeriod" placeholder="e.g. 2021–2024"></label>
+  <label>Hospital<span>*</span>
+        <input name="hospital" id="expHospital" placeholder="e.g. Mayo Clinic"></label></div>
+<div class="actions add-row"><span></span>
+    
+    <button class="button secondary" id="addExperience" type="submit">＋ Add experience</button></div></form>
+<div class="actions page-actions">
+        <button class="button primary" id="toDashboard" type="button">Submit profile for verification <span>→</span></button></div></section></main>
+<footer>© 2026 MediCity Hospital. All Rights Reserved.</footer>
+
+    <script>
+
+  document.getElementById("experienceForm").addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+const formError = document.getElementById("formError");
+    try {
+        const response = await fetch("/doctor/addExperience", {
+            method: "POST",
+            credentials: "include",
+            body: new FormData(experienceForm)
+        });
+        // Handle responses that aren't JSON as an error too.
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Could not add your experience. try again");
+        }
+formError.textContent = data.message;
+        formError.hidden = false;
+        window.location.href ="/doctor/dashboard";
+    } catch (error) {
+        formError.textContent = error.message || "Something went wrong. Please try again.";
+        formError.hidden = false;
+    }
+});
+
+
+
+document.getElementById("toDashboard").addEventListener("click", function(){
+    
+    window.location.href ="/doctor/submitForVerification";
+})
+</script>
+</body></html>

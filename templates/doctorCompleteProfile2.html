@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Certificates | MediCity</title><link rel="stylesheet" href="/static/css/doctor-verification.css"></head>
+<body><header class="topbar"><a class="brand" href="profile-setup.html">
+    <span class="brand-mark">+</span>MediCity</a><span class="step-label">Doctor verification</span></header>
+<main class="shell"><div class="intro"><p class="eyebrow">PRACTITIONER ONBOARDING</p><h1>Upload your certificates</h1><p>Add the documents required to verify your medical credentials.</p></div>
+<nav class="steps" aria-label="Onboarding progress"><span class="done"><b>✓</b> Profile</span><span class="active"><b>2</b> Certificates</span><span><b>3</b> Experience</span></nav>
+<section class="panel form-panel">
+    <div class="panel-title"><div><h2>Required documents</h2>
+        <p>Add at least one certificate or proof document. You can add more than one.</p></div></div>
+    <div id="formError" class="error-message" role="alert" aria-live="polite" hidden></div>
+
+<form id="documentForm" enctype="multipart/form-data" class="panel form-panel" method="post" action="/doctor/uploadDocument">
+        <div class="form-grid">
+<label>Document type <span>*</span>
+    <select id="docCategory" name="category">
+        <option value="">Choose document type</option>
+        <option value="doctor_certificate">Doctor certificate</option>
+        <option value="identity_proof">Identity proof</option>      
+        <option value="medical_license">Medical license</option>
+        <option value="experience_proof">Experience proof</option>
+        </select></label>
+
+        <label>Remarks <small>(optional)</small>
+    <input id="docRemarks" name="remarks" placeholder="e.g. MBBS certificate"></label>
+<label class="wide">Choose file <span>*</span>
+    <input id="docFile" name="file" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+    <small class="hint">PDF, DOC, DOCX, JPG or PNG, up to 5 MB per file.</small>
+</label></div>
+<div class="actions add-row"><span></span>
+    <button class="button secondary" id="addDocument" type="submit">＋ Add document
+
+    </button></div></form>
+<div id="documentList" class="item-list"></div>
+<div class="actions page-actions">
+    <button class="button primary" id="completeLevel2" type="button">Continue to experience <span>→</span>
+    </button></div></section></main>
+<footer>© 2026 MediCity Hospital. All Rights Reserved.</footer>
+
+<script>
+
+            document.addEventListener("DOMContentLoaded", async () => {
+document.getElementById("formError").hidden = true;
+             });
+
+  document.getElementById("documentForm").addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+const formError = document.getElementById("formError");
+    try {
+        const response = await fetch("/doctor/uploadDocument", {
+            method: "POST",
+            credentials: "include",
+            body: new FormData(documentForm)
+        });
+        // Handle responses that aren't JSON as an error too.
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Could not save your document. try again");
+        }
+
+        window.location.href ="/doctor/dashboard";
+    } catch (error) {
+        formError.textContent = error.message || "Something went wrong. Please try again.";
+        formError.hidden = false;
+    }
+});
+
+
+
+
+  document.getElementById("completeLevel2").addEventListener("click", async function (event) {
+
+            event.preventDefault();
+
+    try {
+        window.location.href ="/doctor/completeProfileStep3";  
+    } catch (error) {
+        formError.textContent = error.message || "Something went wrong. Please try again.";
+        formError.hidden = false;
+    }
+});
+
+</script></body></html>

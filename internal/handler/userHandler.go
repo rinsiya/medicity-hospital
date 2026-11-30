@@ -444,10 +444,12 @@ func (h *UserHandler) Login(c *gin.Context) {
 	}
 	if user.Role == "patient" {
 		role_id = h.Service.GetPatientIDByUserID(user.UserID)
-	} else {
+	} else if user.Role == "doctor" {
 		doctor = h.doctorService.GetDoctorByUserID(user.UserID)
 
 		role_id = doctor.DoctorID
+	}else if user.Role == "admin" {
+		role_id =0
 	}
 	token, err := utils.GenerateJWT(user.UserID, role_id, string(user.Role))
 
@@ -481,28 +483,9 @@ func (h *UserHandler) Login(c *gin.Context) {
 
 	case models.RoleDoctor:
 
-		if doctor.DepartmentID == nil {
-			c.Redirect(http.StatusSeeOther, "/doctor/complete-profile")
-			return
-		}
-
-		switch doctor.VerificationStatus {
-
-		case "pending":
-			c.Redirect(http.StatusSeeOther, "/doctor/verification-pending")
-
-		case "rejected":
-			c.Redirect(http.StatusSeeOther, "/doctor/profile-rejected")
-
-		case "approved":
 			c.Redirect(http.StatusSeeOther, "/doctor/dashboard")
 
-		default:
-			c.HTML(http.StatusInternalServerError, "doctorLogin.html", gin.H{
-				"error": "Invalid doctor verification status",
-				"role":  role,
-			})
-		}
+
 	default:
 		logger.Log.Warn(
 			"Unknown user role",

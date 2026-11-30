@@ -2,12 +2,15 @@ package repository
 
 import (
 	"medicity/database"
-	"medicity/internal/models"
 	"medicity/internal/dto"
+	"medicity/internal/models"
+
+	"gorm.io/gorm"
 )
 
 type DepartmentRepository interface {
 	GetAllDepartments() ([]dto.DepartmentResponse, error)
+	GetDepartmentID(tx *gorm.DB, departmentName string)(*models.Department,error)
 }
 
 type departmentRepository struct{}
@@ -15,7 +18,20 @@ type departmentRepository struct{}
 func NewDepartmentRepository() DepartmentRepository {
 	return &departmentRepository{}
 }
+func (r *departmentRepository) GetDepartmentID(tx *gorm.DB, departmentName string) (*models.Department,error) {
+var department *models.Department
 
+    err := tx.
+        Where("department_name = ?", departmentName).
+        First(&department).Error
+    if err != nil {
+        return nil, err
+    }
+
+    return department, nil
+
+
+}
 func (r *departmentRepository) GetAllDepartments() ([]dto.DepartmentResponse, error) {
 
 	var departments []models.Department

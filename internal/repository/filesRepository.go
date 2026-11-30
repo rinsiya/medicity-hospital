@@ -13,13 +13,12 @@ type FileRepository interface {
 
 	GetRecentFilesByUserID(userID uint) ([]models.File, error)
 
-	GetFilesByUserID(
-		userID uint,
-		page int,
-		pageSize int,
-	) ([]dto.PatientFiles, int64, error)
+	GetFilesByUserID(userID uint, page int, pageSize int) ([]dto.PatientFiles, int64, error)
 
 	GetProfilePhotoByUserID(userID uint) *models.File
+	GetDoctorDocuments(userID uint) ([]models.File, error)
+	GetFilePublicID(fileID string) string
+	DeleteFile(fileID string) error
 }
 
 type fileRepository struct{}
@@ -27,9 +26,26 @@ type fileRepository struct{}
 func NewFileRepository() FileRepository {
 	return &fileRepository{}
 }
-func (r *fileRepository) GetProfilePhotoByUserID(
-	userID uint,
-) *models.File {
+
+func( r *fileRepository) GetFilePublicID(fileID string) string {
+	var file models.File
+
+	err := database.DB.
+		Select("public_id").
+		Where("file_id = ?", fileID).
+		First(&file).Error
+
+	if err != nil {
+		return ""
+	}
+
+	return file.PublicID
+}
+
+func (r *fileRepository) DeleteFile(fileID string) error {
+	return database.DB.Delete(&models.File{}, "file_id = ?", fileID).Error
+}	
+func (r *fileRepository) GetProfilePhotoByUserID(userID uint) *models.File {
 
 	var file models.File
 
@@ -48,9 +64,7 @@ func (r *fileRepository) GetProfilePhotoByUserID(
 
 	return &file
 }
-func (r *fileRepository) GetRecentFilesByUserID(
-	userID uint,
-) ([]models.File, error) {
+func (r *fileRepository) GetRecentFilesByUserID(userID uint) ([]models.File, error) {
 
 	var files []models.File
 
@@ -70,16 +84,12 @@ func (r *fileRepository) GetRecentFilesByUserID(
 	return files, nil
 }
 
-func (r *fileRepository) Create(
-	file *models.File,
-) error {
+func (r *fileRepository) Create(file *models.File) error {
 
 	return database.DB.Create(file).Error
 }
 
-func (r *fileRepository) FindByUserID(
-	userID uint,
-) ([]models.File, error) {
+func (r *fileRepository) FindByUserID(userID uint) ([]models.File, error) {
 
 	var files []models.File
 
@@ -91,11 +101,7 @@ func (r *fileRepository) FindByUserID(
 	return files, err
 }
 
-func (r *fileRepository) GetFilesByUserID(
-	userID uint,
-	page int,
-	pageSize int,
-) ([]dto.PatientFiles, int64, error) {
+func (r *fileRepository) GetFilesByUserID(userID uint, page int, pageSize int) ([]dto.PatientFiles, int64, error) {
 
 	var files []dto.PatientFiles
 	var total int64
@@ -132,4 +138,22 @@ func (r *fileRepository) GetFilesByUserID(
 	}
 
 	return files, total, nil
+}
+
+func (r *fileRepository) GetDoctorDocuments(userID uint) ([]models.File, error) {
+	var files []models.File
+
+	err := database.DB.
+		Where(
+			"user_id = ? AND category != ?",
+			userID,
+			models.FileCategoryProfilePhoto,
+		).Order("uploaded_at DESC").
+		Find(&files).Error
+
+	if err != nil {
+		return nil, err
+	}
+
+	return files, nil
 }

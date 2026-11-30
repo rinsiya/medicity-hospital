@@ -11,8 +11,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/styles.css">
-    
+    <link rel="stylesheet" href="/static/css/doctorVerification.css">
+ <style>
+    .active{
+        display: flex;
+    }
+    #showError{
+        color: red;
+    }
+    .exp-empty{
+        display: none;
+    }
+
+ </style>
 </head>
 <body>
 
@@ -36,7 +47,7 @@
                     <div class="notif-dropdown" id="notifDropdown">
                         <div class="notif-header">
                             <h4>Notifications</h4>
-                            <span class="unread-count">2 New</span>
+                            <span class="unread-count">1 New</span>
                         </div>
                         <ul class="notif-list">
                             <li class="notif-item unread">
@@ -46,13 +57,13 @@
                                     <span class="notif-time">10 mins ago</span>
                                 </div>
                             </li>
-                            <li class="notif-item unread">
+                            <!-- <li class="notif-item unread">
                                 <i class="fa-solid fa-file-check notif-icon green"></i>
                                 <div class="notif-content">
                                     <p><strong>License Verified:</strong> Medical_License.pdf was successfully indexed.</p>
                                     <span class="notif-time">2 hours ago</span>
                                 </div>
-                            </li>
+                            </li> -->
                         </ul>
                     </div>
                 </div>
@@ -96,6 +107,7 @@
                     <section class="card card-registration">
                         <div class="card-header">
                             <h3 class="card-title">Registration Details</h3>
+                            
                             <button class="btn-text-edit" id="editProfileBtn">
                                 <i class="fa-solid fa-pen"></i> Edit Profile
                             </button>
@@ -103,56 +115,44 @@
                         <div class="card-body">
                             <div class="details-grid">
                                 <div class="detail-item">
+
+<div id="toastContainer"></div>
+                      </div>
+                                <div class="detail-item">
+</div>
+                                
+                                <div class="detail-item">
                                     <span class="detail-label">FULL NAME</span>
-                                    <strong class="detail-value" id="dispFullName">Dr. Jonathan Sterling</strong>
+                                    <strong class="detail-value" id="dispFullName">{{.profile.FirstName}} {{.profile.LastName}}</strong>
                                 </div>
                                 <div class="detail-item">
                                     <span class="detail-label">PROFESSIONAL ROLE</span>
-                                    <strong class="detail-value" id="dispRole">Senior Cardiologist</strong>
+                                    <strong class="detail-value" id="dispRole">{{.profile.ProfessionalRole}}</strong>
                                 </div>
                                 <div class="detail-item">
                                     <span class="detail-label">EMAIL ADDRESS</span>
-                                    <span class="detail-value" id="dispEmail">j.sterling@medicity.org</span>
+                                    <span class="detail-value" id="dispEmail">{{.profile.Email}}</span>
                                 </div>
                                 <div class="detail-item">
                                     <span class="detail-label">CONTACT NUMBER</span>
-                                    <span class="detail-value" id="dispPhone">0919876543210</span>
+                                    <span class="detail-value" id="dispPhone">{{.profile.Phone}}</span>
                                 </div>
                                 <div class="detail-item">
                                     <span class="detail-label">DEPARTMENT</span>
-                                    <strong class="detail-value" id="dispDept">Cardiology</strong>
+                                    <strong class="detail-value" id="dispDept">{{.profile.DepartmentName}}</strong>
                                 </div>
                                 <div class="detail-item">
                                     <span class="detail-label">YEARS OF EXPERIENCE</span>
-                                    <strong class="detail-value" id="dispExp">12</strong>
+                                    <strong class="detail-value" id="dispExp">{{.profile.Experience}}</strong>
                                 </div>
                                 <div class="detail-item full-width">
                                     <span class="detail-label">HOSPITAL</span>
-                                    <span class="detail-value" id="dispHospital">Heart & Vascular Center, Medical Plaza, Cochin</span>
+                                    <span class="detail-value" id="dispHospital">{{.profile.HospitalAddress}}</span>
                                 </div>
                             </div>
                         </div>
                     </section>
 
-                    <!-- 2. Professional Biography Card -->
-                    <section class="card card-biography">
-                        <div class="card-header">
-                            <div class="title-with-icon">
-                                <i class="fa-solid fa-file-signature section-icon"></i>
-                                <h3 class="card-title">Professional Biography</h3>
-                            </div>
-                            <button class="btn-icon-subtle" id="editBioBtn" title="Edit Biography">
-                                <i class="fa-solid fa-pen-to-square"></i>
-                            </button>
-                        </div>
-                        <div class="card-body">
-                            <div class="biography-box">
-                                <p id="dispBio">
-                                    Dr. Aris Thorne is a globally recognized Senior Cardiologist specializing in interventional cardiology and structural heart disease. With over 20 years of clinical experience, he has pioneered several minimally invasive techniques for valve repair. He serves as a consultant for the Heart & Vascular Institute and is a frequent keynote speaker at international medical symposia. His patient-centric approach focuses on integrating advanced technology with personalized care plans to ensure optimal outcomes and improved quality of life.
-                                </p>
-                            </div>
-                        </div>
-                    </section>
 
                     <!-- 3. Bottom Row Split Grid: Uploaded Documents & Qualifications -->
                     <div class="sub-grid-row">
@@ -161,161 +161,50 @@
                         <section class="card card-sub">
                             <div class="card-header">
                                 <h3 class="card-title">Uploaded Documents</h3>
-                                <button class="btn-link" id="manageDocsBtn">Edit/Manage</button>
                             </div>
                             <div class="card-body">
-                                <ul class="document-list" id="documentList">
-                                    <li class="document-item" data-doc="Medical_License.pdf">
-                                        <div class="doc-info">
-                                            <i class="fa-solid fa-file-medical doc-icon"></i>
-                                            <span class="doc-name" title="Medical_License.pdf">Medical_License.pdf</span>
-                                        </div>
-                                        <div class="doc-actions">
-                                            <button class="btn-action download" title="Download Document" onclick="downloadSimulatedDoc('Medical_License.pdf')">
-                                                <i class="fa-solid fa-download"></i>
-                                            </button>
-                                            <button class="btn-action remove" title="Remove Document" onclick="removeDocument(this)">
-                                                <i class="fa-solid fa-xmark"></i>
-                                            </button>
-                                        </div>
-                                    </li>
-                                    <li class="document-item" data-doc="Board_Certificate.pdf">
-                                        <div class="doc-info">
-                                            <i class="fa-solid fa-shield-heart doc-icon"></i>
-                                            <span class="doc-name" title="Board_Certificate.pdf">Board_Certificatr.pdf</span>
-                                        </div>
-                                        <div class="doc-actions">
-                                            <button class="btn-action download" title="Download Document" onclick="downloadSimulatedDoc('Board_Certificate.pdf')">
-                                                <i class="fa-solid fa-download"></i>
-                                            </button>
-                                            <button class="btn-action remove" title="Remove Document" onclick="removeDocument(this)">
-                                                <i class="fa-solid fa-xmark"></i>
-                                            </button>
-                                        </div>
-                                    </li>
-                                    <li class="document-item" data-doc="CV_Thorne_2026.pdf">
-                                        <div class="doc-info">
-                                            <i class="fa-solid fa-file-pdf doc-icon"></i>
-                                            <span class="doc-name" title="CV_Thorne_2026.pdf">CV_Thorne_202...</span>
-                                        </div>
-                                        <div class="doc-actions">
-                                            <button class="btn-action download" title="Download Document" onclick="downloadSimulatedDoc('CV_Thorne_2026.pdf')">
-                                                <i class="fa-solid fa-download"></i>
-                                            </button>
-                                            <button class="btn-action remove" title="Remove Document" onclick="removeDocument(this)">
-                                                <i class="fa-solid fa-xmark"></i>
-                                            </button>
-                                        </div>
-                                    </li>
+                        <ul class="document-list" id="documentList">
+    {{range .documents}}
+    <li class="document-item">
+        <div class="doc-info">
+            <i class="fa-solid fa-file-medical doc-icon"></i>
+            <div class="doc-name" title="{{.FileName}}"><strong>{{.FileName}}</strong></div>
+            <div class="doc-name" title="{{.Category}}">{{.Category}}</div>
+            <div class="doc-name" title="{{.Remarks}}">{{.Remarks}}</div>
+        </div>
+        <div class="doc-actions">
+            <a class="btn-action download"
+               href="{{.SecureURL}}"
+               target="_blank"
+               rel="noopener"
+               title="View document">
+                <i class="fa-solid fa-download"></i>
+            </a>
+            
+     <button id="removeDocument" class="btn-action remove" title="Remove Document" onclick="removeDocument({{.FileID}},this)">
+      <i class="fa-solid fa-xmark"></i>
+      </button>
+        </div>
+    </li>
+
+    
+    {{else}}
+   <li class="document-emptyy document-item">
+  No documents uploaded
+</li>  {{end}}
+ <li class="document-empty" style="display: none;">
+  No documents uploaded
+</li> 
+</ul>          
+                                
+                                
+                                
+                                
                                 </ul>
                             </div>
                         </section>
 
-                        <!-- Qualifications & Experience Card -->
-                        <section class="card card-sub">
-                            <div class="card-header">
-                                <div class="title-with-icon">
-                                    <i class="fa-solid fa-graduation-cap section-icon"></i>
-                                    <h3 class="card-title">Qualifications & Experience</h3>
-                                </div>
-                                <span class="badge-locked"><i class="fa-solid fa-lock"></i> System Locked</span>
-                            </div>
-                            <div class="card-body">
-                                <ul class="qualification-list">
-                                    <li class="qual-item">
-                                        <div class="qual-badge">
-                                            <i class="fa-solid fa-user-doctor"></i>
-                                        </div>
-                                        <div class="qual-details">
-                                            <strong>MD in Cardiology</strong>
-                                            <span>Harvard Medical School | 2008</span>
-                                        </div>
-                                    </li>
-                                    <li class="qual-item">
-                                        <div class="qual-badge secondary">
-                                            <i class="fa-solid fa-hospital-user"></i>
-                                        </div>
-                                        <div class="qual-details">
-                                            <strong>MBBS in General Medicine</strong>
-                                            <span>Johns Hopkins University | 2004</span>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </div>
-                        </section>
-
-                    </div>
-
-                </div>
-
-                <!-- RIGHT COLUMN (40% Width) -->
-                <div class="grid-column column-right">
-
-                    <!-- 1. Public Profile Preview Card -->
-                    <section class="card card-profile-preview">
-                        <div class="preview-banner-header">
-                            <span class="preview-label">PUBLIC PROFILE PREVIEW</span>
-                            <span class="status-badge incomplete" id="completionBadge">INCOMPLETE</span>
-                        </div>
-                        <div class="card-body text-center">
-                            <div class="avatar-wrapper">
-                                <div class="avatar-circle">
-                                    <img src="file:///C:/Users/rinsiyakm/.gemini/antigravity/brain/c41df542-5bb5-4377-88d3-651d38da209e/doctor_avatar_1789650875118.png" alt="Dr. Jonathan Sterling" id="profileAvatarImg" onerror="this.src='https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=400&auto=format&fit=crop'">
-                                    <div class="avatar-overlay-btn" title="Change Photo" id="changeAvatarBtn">
-                                        <i class="fa-solid fa-camera"></i>
-                                    </div>
-                                </div>
-                            </div>
-                            <h4 class="preview-name" id="prevName">Dr. Jonathan Sterling</h4>
-                            <p class="preview-role" id="prevRole">Senior Cardiologist</p>
-
-                            <!-- Profile Completion Bar -->
-                            <div class="completion-container">
-                                <div class="completion-bar">
-                                    <div class="completion-fill" id="completionFill" style="width: 85%;"></div>
-                                </div>
-                                <span class="completion-text" id="completionText">85% Profile Completion</span>
-                            </div>
-                        </div>
-                    </section>
-
-                    <!-- 2. Document Upload Card -->
-                    <section class="card card-upload">
-                        <div class="card-header">
-                            <h3 class="card-title">Document Upload</h3>
-                        </div>
-                        <div class="card-body">
-                            <form id="uploadForm">
-                                <div class="dropzone" id="dropzone">
-                                    <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png" class="file-input-hidden">
-                                    <div class="dropzone-content">
-                                        <div class="upload-icon-circle">
-                                            <i class="fa-solid fa-award"></i>
-                                        </div>
-                                        <p class="dropzone-text">Necessary Certificates and proof of experience</p>
-                                        <span class="dropzone-hint">PDF, JPG (Max 5MB)</span>
-                                        <div class="selected-file-tag" id="selectedFileTag" style="display:none;">
-                                            <i class="fa-solid fa-file-lines"></i>
-                                            <span id="selectedFileName">file.pdf</span>
-                                            <i class="fa-solid fa-xmark remove-file-btn" id="cancelFileBtn"></i>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="form-group remarks-group">
-                                    <label for="remarksInput" class="form-label">Remarks</label>
-                                    <input type="text" id="remarksInput" class="form-control" placeholder="Enter remarks or note for verification board...">
-                                </div>
-
-                                <button type="submit" class="btn-primary-upload" id="submitUploadBtn">
-                                    <span>Upload</span>
-                                    <i class="fa-solid fa-play"></i>
-                                </button>
-                            </form>
-                        </div>
-                    </section>
-
-                    <!-- 3. Professional Experience Card -->
+                        <!--Experience Card -->
                     <section class="card card-experience">
                         <div class="card-header">
                             <div class="title-with-icon">
@@ -328,36 +217,121 @@
                         </div>
                         <div class="card-body">
                             <ul class="experience-list" id="experienceList">
+
+                                {{range .experience}}
                                 <li class="exp-item">
                                     <div class="exp-info">
-                                        <strong class="exp-role">senior cardiologist</strong>
-                                        <span class="exp-period">2024 - Present | ABC Heart Hospital</span>
+                                        <strong class="exp-role">{{.Role}}</strong>
+                                        <span class="exp-period">{{.Period}}</span>
+                                        <span class="exp-hospital">{{.Hospital}}</span>
+
                                     </div>
-                                    <button class="btn-remove-exp" onclick="removeExpItem(this)" title="Remove">
+        <div class="exp-actions">
+
+                                    <button id="removeExperience" class="btn-remove-exp" onclick="removeExperience({{.ExperienceID}},this)" title="Remove">
                                         <i class="fa-solid fa-xmark"></i>
-                                    </button>
+                                    </button></div>
                                 </li>
-                                <li class="exp-item">
-                                    <div class="exp-info">
-                                        <strong class="exp-role">cardiac surgeon</strong>
-                                        <span class="exp-period">2017 - 2021 | ABC Heart Hospital</span>
-                                    </div>
-                                    <button class="btn-remove-exp" onclick="removeExpItem(this)" title="Remove">
-                                        <i class="fa-solid fa-xmark"></i>
-                                    </button>
-                                </li>
-                                <li class="exp-item">
-                                    <div class="exp-info">
-                                        <strong class="exp-role">junior cardiologist</strong>
-                                        <span class="exp-period">2014 - 2017 | City Central Clinic</span>
-                                    </div>
-                                    <button class="btn-remove-exp" onclick="removeExpItem(this)" title="Remove">
-                                        <i class="fa-solid fa-xmark"></i>
-                                    </button>
-                                </li>
+                               
+                              
+       {{else}}
+   <li class="exp-emptyy exp-item">
+  No experience uploaded
+</li>  {{end}}
+ <li class="exp-empty" style="display: none;">
+  No experience uploaded
+
+</li>                             
+   
+
                             </ul>
                         </div>
                     </section>
+
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN (40% Width) -->
+                <div class="grid-column column-right">
+
+                    <!-- 1. Public Profile Preview Card -->
+                    <section class="card card-profile-preview">
+                        <div class="preview-banner-header">
+                            <span class="preview-label">PUBLIC PROFILE PREVIEW</span>
+                          <!--  <span class="status-badge incomplete" id="completionBadge">INCOMPLETE</span>  -->
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="avatar-wrapper">
+                                <div class="avatar-circle">
+                                    <img src="{{.profilePhoto}}" alt="Dr. Jonathan Sterling" id="profileAvatarImg">
+                                    <button class="avatar-overlay-btn" title="Change Photo" id="changeAvatarBtn">
+                                        <i class="fa-solid fa-camera"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <h4 class="preview-name">{{.profile.FirstName}} {{.profile.LastName}}</h4>
+                          
+                            <p class="preview-role" id="prevRole">{{.profile.ProfessionalRole}}</p>
+
+                            <!-- Profile Completion Bar -->
+                            <div class="completion-container">
+                            <!--    <div class="completion-bar">
+                                    <div class="completion-fill" id="completionFill" style="width: 85%;"></div>
+                                </div>
+                                <span class="completion-text" id="completionText">85% Profile Completion</span>
+                            --> </div>
+                        </div>
+                    </section>
+
+                    <!-- 2. Document Upload Card -->
+                    <section class="card card-upload">
+                        <div class="card-header">
+                            <h3 class="card-title">Document Upload</h3>
+                        </div>
+                        <div class="card-body">
+                        <div id="formError" hidden></div>
+
+
+<form id="documentForm" enctype="multipart/form-data" class="panel form-panel" method="post" action="/doctor/uploadDocument">
+<label class="form-label">Document type <span>*</span>
+    <select id="docCategory" name="category" required class="form-control" >
+        <option value="">Choose document type</option>
+        <option value="doctor_certificate">Doctor certificate</option>
+        <option value="identity_proof">Identity proof</option>      
+        <option value="medical_license">Medical license</option>
+        <option value="experience_proof">Experience proof</option>
+        </select></label>
+
+                                <div class="dropzone" id="dropzone">
+
+
+                                    <input type="file" name="file" required id="fileInput" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                    <div class="dropzone-content">
+                                        
+                                        <p class="dropzone-text">Necessary Certificates and proof of experience</p>
+                                        <span class="dropzone-hint">
+    <small class="hint">PDF, DOC, DOCX, JPG or PNG, up to 5 MB per file.</small>
+
+                                        </span>
+
+                                    </div>
+                                </div>
+
+                                <div class="form-group remarks-group">
+                                    <label for="remarksInput" class="form-label">Remarks</label>
+                                    <input type="text" id="remarksInput" class="form-control"  name="remarks" placeholder="Enter remarks or note for verification board...">
+                                </div>
+
+                                <button type="submit" class="btn-primary-upload" id="submitUploadBtn"> 
+                                    <span>Upload</span>
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </section>
+
+   
 
                 </div>
 
@@ -374,809 +348,198 @@
     </footer>
 
     <!-- MODAL 1: Edit Profile Registration Details -->
-    <div class="modal-overlay" id="editProfileModal">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h3>Edit Registration Details</h3>
-                <button class="modal-close-btn" id="closeProfileModal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <form id="profileEditForm">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="editFullName">Full Name</label>
-                            <input type="text" id="editFullName" class="form-control" value="Dr. Jonathan Sterling" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editRole">Professional Role</label>
-                            <input type="text" id="editRole" class="form-control" value="Senior Cardiologist" required>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="editEmail">Email Address</label>
-                            <input type="email" id="editEmail" class="form-control" value="j.sterling@medicity.org" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editPhone">Contact Number</label>
-                            <input type="text" id="editPhone" class="form-control" value="0919876543210" required>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="editDept">Department</label>
-                            <input type="text" id="editDept" class="form-control" value="Cardiology" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editExp">Years of Experience</label>
-                            <input type="number" id="editExp" class="form-control" value="12" min="0" required>
-                        </div>
+   <div class="modal-overlay" id="editProfileModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>Edit Profile Details</h3>
+            <button
+                type="button"
+                class="modal-close-btn"
+                id="closeProfileModal"
+                aria-label="Close"
+            >&times;</button>
+            
+        </div>
+
+        <div class="modal-body">
+              <div id="showError" hidden></div>
+
+            <form id="profileEditForm" method="post" action="/doctor/updateDoctorProfile">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editFirstName">First Name</label>
+                        <input
+                            type="text"
+                            id="editFirstName"
+                            name="firstName"
+                            class="form-control"
+                            value="{{.profile.FirstName}}"
+                            required
+                        >
                     </div>
                     <div class="form-group">
-                        <label for="editHospital">Hospital / Institution</label>
-                        <input type="text" id="editHospital" class="form-control" value="Heart & Vascular Center, Medical Plaza, Cochin" required>
+                        <label for="editLastName">Last Name</label>
+                        <input
+                            type="text"
+                            id="editLastName"
+                            name="lastName"
+                            class="form-control"
+                            value="{{.profile.LastName}}"
+                            required
+                        >
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn-secondary" id="cancelProfileModal">Cancel</button>
-                        <button type="submit" class="btn-primary">Save Changes</button>
+
+                    <div class="form-group">
+                        <label for="editRole">Professional Role</label>
+                        <input
+                            type="text"
+                            id="editRole"
+                            name="professionalRole"
+                            class="form-control"
+                            value="{{.profile.ProfessionalRole}}"
+                            required
+                        >
                     </div>
-                </form>
-            </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editEmail">Email Address</label>
+                        <input
+                            type="email"
+                            id="editEmail"
+                            name="email"
+                            class="form-control"
+                            value="{{.profile.Email}}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editPhone">Contact Number</label>
+                        <input
+                            type="tel"
+                            id="editPhone"
+                            name="phone"
+                            class="form-control"
+                            value="{{.profile.Phone}}"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editDept">Department</label>
+                        <input
+                            type="text"
+                            id="editDept"
+                            name="departmentName"
+                            class="form-control"
+                            value="{{.profile.DepartmentName}}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editExp">Years of Experience</label>
+                        <input
+                            type="number"
+                            id="editExp"
+                            name="experience"
+                            class="form-control"
+                            value="{{.profile.Experience}}"
+                            min="0"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editHospital">Hospital / Institution</label>
+                    <input
+                        type="text"
+                        id="editHospital"
+                        name="hospitalAddress"
+                        class="form-control"
+                        value="{{.profile.HospitalAddress}}"
+                        required
+                    >
+                </div>
+
+                <div class="modal-footer">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        id="cancelProfileModal"
+                    >Cancel</button>
+
+                    <button type="submit" class="btn-primary">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
-
+</div>         </div>
+        </div>
+    </div>
     <!-- MODAL 2: Add Professional Experience -->
     <div class="modal-overlay" id="addExpModal">
         <div class="modal-card">
+              <div id="showError" hidden></div>
             <div class="modal-header">
                 <h3>Add Professional Experience</h3>
                 <button class="modal-close-btn" id="closeExpModal">&times;</button>
             </div>
             <div class="modal-body">
-                <form id="expAddForm">
+                <form id="expAddForm" method="post"  action="/doctor/completeProfile3">
                     <div class="form-group">
                         <label for="newExpRole">Job Title / Role</label>
-                        <input type="text" id="newExpRole" class="form-control" placeholder="e.g. Chief Consultant Cardiologist" required>
+                        <input name="jobTitle" type="text" id="newExpRole" class="form-control" placeholder="e.g. Chief Consultant Cardiologist" required>
                     </div>
                     <div class="form-group">
-                        <label for="newExpPeriod">Time Period & Hospital</label>
-                        <input type="text" id="newExpPeriod" class="form-control" placeholder="e.g. 2021 - 2024 | Mayo Clinic" required>
+                        <label for="newExpPeriod">Period</label>
+                        <input type="text" name="period" id="newExpPeriod" class="form-control" placeholder="e.g. 2021 - 2024" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newExpHospital">Hospital</label>
+                        <input type="text" name="hospital" id="newExpHospital" class="form-control" placeholder="Name of Hospital" required>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn-secondary" id="cancelExpModal">Cancel</button>
-                        <button type="submit" class="btn-primary">Add Experience</button>
+                        <button  id="addExperience" type="submit" class="btn-primary">Add Experience</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- Toast Notification Popup Container -->
-    <div class="toast-container" id="toastContainer"></div>
-
-    <script src="/static/script/script.js"></script>
-<script>
-document.addEventListener("DOMContentLoaded", async () => {
-
-    // Display messages returned during the previous submission
-    displaySubmissionMessages();
-
-    // Load all doctor profile information
-    await loadDoctorProfile();
-
-    // Load uploaded documents
-    await loadDoctorDocuments();
-
-    // Load qualifications and experiences
-    await loadDoctorQualifications();
-
-    await loadDoctorExperiences();
-
-    // Load profile photo
-    await loadDoctorProfilePhoto();
-});
-
-
-/* =========================================================
-   DISPLAY SUBMISSION MESSAGES
-   ========================================================= */
-
-function displaySubmissionMessages() {
-
-    const storedMessages =
-        sessionStorage.getItem("profileUpdateMessages");
-
-    if (!storedMessages) {
-        return;
-    }
-
-    try {
-
-        const messages = JSON.parse(storedMessages);
-
-        if (!Array.isArray(messages) || messages.length === 0) {
-            return;
-        }
-
-        const banner = document.createElement("section");
-
-        banner.className = "submission-message-banner";
-
-        banner.innerHTML = `
-            <div class="message-icon">
-                <i class="fa-solid fa-circle-exclamation"></i>
+      <div class="modal-overlay" id="updatePhotoModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Add Profile photo</h3>
+                <button class="modal-close-btn" id="closeUpdatePhotoModal">&times;</button>
             </div>
+            <div class="modal-body">
+              <div id="showError" hidden></div>
 
-            <div class="message-content">
-                <strong>Some items need your attention</strong>
-
-                <ul>
-                    ${messages.map(message => `
-                        <li>${escapeHtml(message)}</li>
-                    `).join("")}
-                </ul>
-
-                <small>
-                    Your successfully saved information is available below.
-                    You can edit or upload the missing items later.
-                </small>
+                <form id="updatePhotoForm" method="post"  action="/doctor/UpdateProfilePhoto">
+                    <div class="form-group">
+                        <label for="newPhoto">choose image :</label>
+                        <input name="photo" type="file" id="newPhoto" class="form-control" placeholder="" required>
+                    </div>
+                   
+                    <div class="modal-footer">
+                        <button type="button" class="btn-secondary" id="cancelUpdatePhotoModal">Cancel</button>
+                        <button  id="updatePhotoBtn" type="submit" class="btn-primary">Update profile photo</button>
+                    </div>
+                </form>
             </div>
+        </div>
+    </div>
 
-            <button
-                type="button"
-                class="message-close"
-                onclick="this.parentElement.remove()">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        `;
+<script src="/static/script/script.js"></script>
 
-        const dashboardContainer =
-            document.querySelector(".dashboard-container");
-
-        if (dashboardContainer) {
-            dashboardContainer.prepend(banner);
-        }
-
-        // Messages have now been displayed.
-        sessionStorage.removeItem("profileUpdateMessages");
-
-    } catch (error) {
-
-        console.error(
-            "Failed to display submission messages:",
-            error
-        );
-    }
-}
-
-
-/* =========================================================
-   LOAD BASIC DOCTOR PROFILE
-   ========================================================= */
-
-async function loadDoctorProfile() {
-
-    try {
-
-        const response = await fetch(
-            "/doctor/basicprofile",
-            {
-                method: "GET",
-                credentials: "include"
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-            throw new Error(
-                data.message ||
-                "Failed to load doctor profile"
-            );
-        }
-
-        const doctor = data.profile;
-
-        document.getElementById("dispFullName").textContent =
-            doctor.name || "-";
-
-        document.getElementById("dispRole").textContent =
-            doctor.professional_role || "-";
-
-        document.getElementById("dispEmail").textContent =
-            doctor.email || "-";
-
-        document.getElementById("dispPhone").textContent =
-            doctor.phone || "-";
-
-        document.getElementById("dispDept").textContent =
-            doctor.department_name || "-";
-
-        document.getElementById("dispExp").textContent =
-            doctor.experience ?? "-";
-
-        document.getElementById("dispHospital").textContent =
-            doctor.hospital_address || "-";
-
-        document.getElementById("dispBio").textContent =
-            doctor.biography || "No biography added.";
-
-        // Public profile preview
-
-        document.getElementById("prevName").textContent =
-            doctor.name || "-";
-
-        document.getElementById("prevRole").textContent =
-            doctor.professional_role || "-";
-
-        // Edit form
-
-        const editFullName =
-            document.getElementById("editFullName");
-
-        const editRole =
-            document.getElementById("editRole");
-
-        const editEmail =
-            document.getElementById("editEmail");
-
-        const editPhone =
-            document.getElementById("editPhone");
-
-        const editDept =
-            document.getElementById("editDept");
-
-        const editExp =
-            document.getElementById("editExp");
-
-        const editHospital =
-            document.getElementById("editHospital");
-
-        if (editFullName)
-            editFullName.value = doctor.name || "";
-
-        if (editRole)
-            editRole.value = doctor.professional_role || "";
-
-        if (editEmail)
-            editEmail.value = doctor.email || "";
-
-        if (editPhone)
-            editPhone.value = doctor.phone || "";
-
-        if (editDept)
-            editDept.value = doctor.department_name || "";
-
-        if (editExp)
-            editExp.value = doctor.experience || "";
-
-        if (editHospital)
-            editHospital.value =
-                doctor.hospital_address || "";
-
-    } catch (error) {
-
-        console.error(
-            "Doctor profile loading error:",
-            error
-        );
-
-        showToast(
-            error.message ||
-            "Unable to load doctor profile.",
-            "error"
-        );
-    }
-}
-
-
-/* =========================================================
-   LOAD DOCUMENTS
-   ========================================================= */
-
-async function loadDoctorDocuments() {
-
-    try {
-
-        const response = await fetch(
-            "/doctor/documents",
-            {
-                method: "GET",
-                credentials: "include"
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-            throw new Error(
-                data.message ||
-                "Failed to load documents"
-            );
-        }
-
-        renderDocuments(data.documents);
-
-    } catch (error) {
-
-        console.error(
-            "Document loading error:",
-            error
-        );
-
-        renderDocuments([]);
-    }
-}
-
-
-function renderDocuments(documents) {
-
-    const documentList =
-        document.getElementById("documentList");
-
-    if (!documentList) {
-        return;
-    }
-
-    documentList.innerHTML = "";
-
-    if (!documents || documents.length === 0) {
-
-        documentList.innerHTML = `
-            <li class="empty-state">
-                <i class="fa-regular fa-folder-open"></i>
-                <span>No documents uploaded yet.</span>
-            </li>
-        `;
-
-        return;
-    }
-
-    documents.forEach(documentItem => {
-
-        const li =
-            document.createElement("li");
-
-        li.className = "document-item";
-
-        const fileName =
-            documentItem.file_name ||
-            documentItem.filename ||
-            "Document";
-
-        const category =
-            documentItem.category || "";
-
-        const remarks =
-            documentItem.remarks || "";
-
-        const fileURL =
-            documentItem.secure_url ||
-            documentItem.url ||
-            "#";
-
-        li.innerHTML = `
-            <div class="doc-info">
-
-                <i class="fa-solid fa-file-medical doc-icon"></i>
-
-                <div>
-                    <span
-                        class="doc-name"
-                        title="${escapeHtml(fileName)}">
-                        ${escapeHtml(fileName)}
-                    </span>
-
-                    <small>
-                        ${escapeHtml(formatDocumentCategory(category))}
-                        ${remarks
-                            ? " - " + escapeHtml(remarks)
-                            : ""}
-                    </small>
-                </div>
-
-            </div>
-
-            <div class="doc-actions">
-
-                <button
-                    class="btn-action download"
-                    title="View Document"
-                    onclick="window.open('${escapeHtml(fileURL)}', '_blank')">
-
-                    <i class="fa-solid fa-eye"></i>
-
-                </button>
-
-                <button
-                    class="btn-action remove"
-                    title="Remove Document"
-                    onclick="removeDoctorDocument(${documentItem.file_id})">
-
-                    <i class="fa-solid fa-xmark"></i>
-
-                </button>
-
-            </div>
-        `;
-
-        documentList.appendChild(li);
-    });
-}
-
-
-function formatDocumentCategory(category) {
-
-    switch (category) {
-
-        case "doctor_certificate":
-            return "Medical Certificate";
-
-        case "identity_proof":
-            return "Identity Proof";
-
-        case "experience_proof":
-            return "Proof of Experience";
-
-        case "profile_photo":
-            return "Profile Photo";
-
-        default:
-            return category || "Document";
-    }
-}
-
-
-/* =========================================================
-   LOAD QUALIFICATIONS
-   ========================================================= */
-
-async function loadDoctorQualifications() {
-
-    try {
-
-        const response = await fetch(
-            "/doctor/qualifications",
-            {
-                method: "GET",
-                credentials: "include"
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-            throw new Error(
-                data.message ||
-                "Failed to load qualifications"
-            );
-        }
-
-        renderQualifications(data.qualifications);
-
-    } catch (error) {
-
-        console.error(
-            "Qualification loading error:",
-            error
-        );
-
-        renderQualifications([]);
-    }
-}
-
-
-function renderQualifications(qualifications) {
-
-    const list =
-        document.querySelector(".qualification-list");
-
-    if (!list) {
-        return;
-    }
-
-    list.innerHTML = "";
-
-    if (!qualifications || qualifications.length === 0) {
-
-        list.innerHTML = `
-            <li class="empty-state">
-                No qualifications added yet.
-            </li>
-        `;
-
-        return;
-    }
-
-    qualifications.forEach((qualification, index) => {
-
-        const li =
-            document.createElement("li");
-
-        li.className = "qual-item";
-
-        li.innerHTML = `
-            <div class="qual-badge">
-                <i class="fa-solid fa-graduation-cap"></i>
-            </div>
-
-            <div class="qual-details">
-
-                <strong>
-                    ${escapeHtml(qualification.qualification)}
-                    ${qualification.specialisation
-                        ? " in " +
-                          escapeHtml(
-                              qualification.specialisation
-                          )
-                        : ""}
-                </strong>
-
-                <span>
-                    ${escapeHtml(qualification.university || "")}
-                    ${qualification.year
-                        ? " | " + qualification.year
-                        : ""}
-                </span>
-
-            </div>
-
-            <button
-                class="btn-action edit"
-                title="Edit Qualification"
-                onclick="editQualification(${index})">
-
-                <i class="fa-solid fa-pen"></i>
-
-            </button>
-        `;
-
-        list.appendChild(li);
-    });
-}
-
-
-/* =========================================================
-   LOAD PROFESSIONAL EXPERIENCE
-   ========================================================= */
-
-async function loadDoctorExperiences() {
-
-    try {
-
-        const response = await fetch(
-            "/doctor/experiences",
-            {
-                method: "GET",
-                credentials: "include"
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-            throw new Error(
-                data.message ||
-                "Failed to load experience"
-            );
-        }
-
-        renderExperiences(data.experiences);
-
-    } catch (error) {
-
-        console.error(
-            "Experience loading error:",
-            error
-        );
-
-        renderExperiences([]);
-    }
-}
-
-
-function renderExperiences(experiences) {
-
-    const list =
-        document.getElementById("experienceList");
-
-    if (!list) {
-        return;
-    }
-
-    list.innerHTML = "";
-
-    if (!experiences || experiences.length === 0) {
-
-        list.innerHTML = `
-            <li class="empty-state">
-                No professional experience added yet.
-            </li>
-        `;
-
-        return;
-    }
-
-    experiences.forEach((experience, index) => {
-
-        const li =
-            document.createElement("li");
-
-        li.className = "exp-item";
-
-        li.innerHTML = `
-            <div class="exp-info">
-
-                <strong class="exp-role">
-                    ${escapeHtml(
-                        experience.role ||
-                        experience.experience ||
-                        ""
-                    )}
-                </strong>
-
-                <span class="exp-period">
-                    ${escapeHtml(
-                        experience.period ||
-                        experience.details ||
-                        ""
-                    )}
-                </span>
-
-            </div>
-
-            <button
-                class="btn-remove-exp"
-                title="Edit Experience"
-                onclick="editExperience(${index})">
-
-                <i class="fa-solid fa-pen"></i>
-
-            </button>
-        `;
-
-        list.appendChild(li);
-    });
-}
-
-
-/* =========================================================
-   LOAD PROFILE PHOTO
-   ========================================================= */
-
-async function loadDoctorProfilePhoto() {
-
-    try {
-
-        const response = await fetch(
-            "/doctor/profile-photo",
-            {
-                method: "GET",
-                credentials: "include"
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-            return;
-        }
-
-        if (data.photo && data.photo.secure_url) {
-
-            document.getElementById(
-                "profileAvatarImg"
-            ).src = data.photo.secure_url;
-        }
-
-    } catch (error) {
-
-        console.error(
-            "Profile photo loading error:",
-            error
-        );
-    }
-}
-
-
-/* =========================================================
-   DELETE DOCUMENT
-   ========================================================= */
-
-async function removeDoctorDocument(fileID) {
-
-    if (!fileID) {
-        return;
-    }
-
-    const confirmed =
-        confirm(
-            "Are you sure you want to remove this document?"
-        );
-
-    if (!confirmed) {
-        return;
-    }
-
-    try {
-
-        const response = await fetch(
-            `/doctor/documents/${fileID}`,
-            {
-                method: "DELETE",
-                credentials: "include"
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-            throw new Error(
-                data.message ||
-                "Failed to remove document"
-            );
-        }
-
-        await loadDoctorDocuments();
-
-        showToast(
-            "Document removed successfully.",
-            "success"
-        );
-
-    } catch (error) {
-
-        showToast(
-            error.message ||
-            "Failed to remove document.",
-            "error"
-        );
-    }
-}
-
-
-/* =========================================================
-   HELPERS
-   ========================================================= */
-
-function escapeHtml(value) {
-
-    if (value === null || value === undefined) {
-        return "";
-    }
-
-    const div = document.createElement("div");
-
-    div.textContent = String(value);
-
-    return div.innerHTML;
-}
-
-
-function showToast(message, type = "success") {
-
-    const container =
-        document.getElementById("toastContainer");
-
-    if (!container) {
-        return;
-    }
-
-    const toast =
-        document.createElement("div");
-
-    toast.className =
-        `toast ${type}`;
-
-    toast.textContent = message;
-
-    container.appendChild(toast);
-
-    setTimeout(() => {
-        toast.remove();
-    }, 4000);
-}
-
-</script>
 </body>
 </html>

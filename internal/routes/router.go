@@ -27,6 +27,7 @@ func SetupRoutes(router *gin.Engine) {
 	departmentRepo := repository.NewDepartmentRepository()
 	doctorRepo := repository.NewDoctorRepository()
 	addressRepo := repository.NewAddressRepository()
+	appointmentRepo := repository.NewAppointmentRepository()
 	// Service
 
 	err := godotenv.Load()
@@ -48,8 +49,9 @@ func SetupRoutes(router *gin.Engine) {
 	userService := service.NewUserService(userRepo, otpService, signupService, passwordResetRepo)
 	addressService := service.NewAddressService(addressRepo)
 	patientService := service.NewPatientService(patientRepo, fileRepo)
-	doctorService := service.NewDoctorService(doctorRepo)
+	doctorService := service.NewDoctorService(doctorRepo, userRepo, departmentRepo, appointmentRepo)
 	fileService := service.NewFileService(
+		doctorRepo,
 		fileRepo,
 		cloudinaryStorage,
 	)
@@ -108,7 +110,7 @@ func SetupRoutes(router *gin.Engine) {
 		patient.GET("/logout", patientHandler.Logout)
 		patient.GET("/vitals", vitalDataHandler.GetPatientVitals)
 		patient.POST("/vitals", vitalDataHandler.SavePatientVitals)
-		patient.GET("/appointments/recent", appointmentHandler.GetRecentAppointments)
+		patient.GET("/appointments/recent", appointmentHandler.GetRecentAppointmentsForPatient)
 		patient.GET("/files/recent", fileHandler.GetRecentMedicalFiles)
 		patient.GET("/prescriptions/recent", prescriptionHandler.GetRecentPrescriptions)
 		patient.GET("/isProfileComplete", patientHandler.CheckProfileComplete)
@@ -138,16 +140,21 @@ func SetupRoutes(router *gin.Engine) {
 	{
 		doctor.GET("/dashboard", doctorHandler.Dashboard)
 		doctor.GET("/logout", doctorHandler.Logout)
-
-		//doctor.GET("/change-password", doctorHandler.ChangePassword)
-		//doctor.POST("/change-password", doctorHandler.UpdatePassword)
-		doctor.GET("/complete-profile", doctorHandler.CompleteProfile)
-		doctor.GET("/verification-pending", doctorHandler.VerificationPending)
-		doctor.GET("/profile-rejected", doctorHandler.ProfileRejected)
-		doctor.GET("/basicprofile", doctorHandler.GetDoctorBasicProfile)
-		doctor.POST("/submit-verification", doctorHandler.SubmitVerification)
+		doctor.POST("/completeProfileStep1", doctorHandler.CompleteProfileStep1)
+		doctor.GET("/completeProfileStep2", doctorHandler.CompleteProfileStep2)
+		doctor.POST("/uploadDocument", doctorHandler.UploadDocument)
+		doctor.GET("/completeProfileStep3", doctorHandler.CompleteProfileStep3)
+		doctor.POST("/addExperience", doctorHandler.AddExperience)
+		doctor.GET("/submitForVerification", doctorHandler.SubmitForVerification)
+		//doctor.GET("/profile", doctorHandler.GetDoctorProfile)
 		doctor.GET("/departments", departmentHandler.GetDepartments)
-
+		doctor.DELETE("/deleteDocument/:fileID", fileHandler.DeleteFile)
+		doctor.DELETE("/deleteExperience/:experienceID", doctorHandler.DeleteExperience)
+		doctor.POST("/updateDoctorProfile", doctorHandler.UpdateDoctorProfile)
+		doctor.POST("/updateProfilePhoto", doctorHandler.UpdateDoctorProfilePhoto)
+		doctor.GET("/recentAppointment", appointmentHandler.GetRecentAppointmentsForDoctor)
+		doctor.GET("/appointments", appointmentHandler.GetDoctorAppointments)
+		doctor.GET("/appointments/:appointment_id", doctorHandler.GetAppointmentDetails)
 	}
 
 }

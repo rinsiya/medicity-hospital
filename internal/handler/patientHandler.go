@@ -171,7 +171,7 @@ func (h *patientHandler) CompleteProfileRequest(c *gin.Context) {
 			userID,
 			models.FileCategoryProfilePhoto,
 			photoFile,
-			photoHeader,
+			photoHeader,"",
 		)
 
 		if err != nil {
@@ -361,7 +361,7 @@ func (h *patientHandler) Home(c *gin.Context) {
 	// Get user details
 	user, err := h.Service.GetUserByID(userID)
 	address, err1 := h.patientService.GetAddressByPatientID(patientID)
-	if err != nil || err1 != nil {
+	if err != nil {
 
 		logger.Log.Error(
 			"Failed to load user details",
@@ -379,7 +379,9 @@ func (h *patientHandler) Home(c *gin.Context) {
 		})
 		return
 	}
+if err1!=nil{
 
+}
 	logger.Log.Info(
 		"User contact details loaded successfully",
 		zap.String("role", address.Country+address.Place+address.Country),

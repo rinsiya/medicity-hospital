@@ -1,14 +1,16 @@
 package handler
 
 import (
-	"encoding/json"
+	"errors"
 	"medicity/internal/dto"
 	"medicity/internal/models"
 	"medicity/internal/service"
 	"medicity/logger"
 	"medicity/pkg/utils"
+	"mime/multipart"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
@@ -32,9 +34,136 @@ func NewDoctorHandler(
 	}
 }
 
-// --------------------------------------------------
+
+// handler
+func (h *doctorHandler) GetAppointmentDetails(c *gin.Context) {
+	appointmentID, err := strconv.ParseInt(c.Param("appointment_id"), 10, 64)
+	if err != nil || appointmentID <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid appointment ID"})
+		return
+	}
+
+	appointment, err := h.doctorService.GetAppointmentDetailsByID(
+		c.Request.Context(),
+		appointmentID,
+	)
+	if err != nil {
+		// Replace this with your project's not-found error handling if available.
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not load appointment"})
+		return
+	}
+
+	c.HTML(http.StatusOK, "doctorAppointmentDetails.html", gin.H{
+		"appointment": appointment,
+		"patient":     appointment.Patient,
+	})
+
+	logger.Log.Info(
+		"Doctor home request started",
+		zap.String("role", "doctor"),
+	)
+
+	userID, err := getUserID(c)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to get doctor ID",
+			zap.String("role", "doctor"),
+			zap.Uint("doctorID", userID),
+			zap.Error(err),
+		)
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+	doctorID, err := getDoctorID(c)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to get doctor ID",
+			zap.String("role", "doctor"),
+			zap.Uint("doctorID", doctorID),
+			zap.Error(err),
+		)
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+	logger.Log.Info("loading doctors home page",
+		zap.Uint("doctorID", doctorID), zap.Uint("userID", userID))
+	doctor, err := h.doctorService.GetDoctorProfile(userID)
+	if err != nil {
+
+		logger.Log.Error("error fetching users : ",
+			zap.Error(err))
+
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Something went wrong. Please try again later.",
+		})
+		return
+
+	}
+	profilePhoto := h.fileService.GetProfilePhotoByUserID(userID)
+	
+
+}
+
+
+func (h *doctorHandler) ShowAppointmentDetails(c *gin.Context) {
+
+	logger.Log.Info(
+		"Doctor home request started",
+		zap.String("role", "doctor"),
+	)
+
+	userID, err := getUserID(c)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to get doctor ID",
+			zap.String("role", "doctor"),
+			zap.Uint("doctorID", userID),
+			zap.Error(err),
+		)
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+	doctorID, err := getDoctorID(c)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to get doctor ID",
+			zap.String("role", "doctor"),
+			zap.Uint("doctorID", doctorID),
+			zap.Error(err),
+		)
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+	logger.Log.Info("loading doctors home page",
+		zap.Uint("doctorID", doctorID), zap.Uint("userID", userID))
+	doctor, err := h.doctorService.GetDoctorProfile(userID)
+	if err != nil {
+
+		logger.Log.Error("error fetching users : ",
+			zap.Error(err))
+
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Something went wrong. Please try again later.",
+		})
+		return
+
+	}
+	profilePhoto := h.fileService.GetProfilePhotoByUserID(userID)
+	
+}
 // Doctor Signup
-// --------------------------------------------------
 
 func (h *doctorHandler) DoctorSignup(c *gin.Context) {
 
@@ -47,9 +176,188 @@ func (h *doctorHandler) DoctorSignup(c *gin.Context) {
 	)
 }
 
-// --------------------------------------------------
+// update doctor profile
+func (h *doctorHandler) UpdateDoctorProfile(c *gin.Context) {
+	logger.Log.Info("Doctor profile updation started")
+
+	// Get user ID
+
+	userID, err := getUserID(c)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid user ID",
+		})
+		return
+	}
+
+	doctorID, err := getDoctorID(c)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+
+	logger.Log.Info(
+		"Doctor user identified",
+		zap.Uint("user_id", userID),
+		zap.Uint("doctor_id", doctorID),
+	)
+
+	var input dto.DoctorUpdateProfile
+
+	if err := c.ShouldBind(&input); err != nil {
+		logger.Log.Error("Validation error", zap.Error(err))
+		c.JSON(http.StatusBadRequest, gin.H{
+			"success": false,
+			"message": "Invalid data provided. Please check your input and try again.",
+		})
+		return
+	}
+
+	logger.Log.Info(
+		"Doctor user identified",
+		zap.String("department", input.DepartmentName),
+		zap.String("email", input.Email),
+	)
+
+	err = h.doctorService.UpdateDoctorProfile(&input, doctorID, userID)
+
+	if err != nil {
+
+		logger.Log.Error(
+			"Failed to update doctor profile",
+			zap.Uint("user_id", userID),
+			zap.Uint("doctor_id", doctorID),
+			zap.Error(err),
+		)
+
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"success": false,
+			"message": err.Error(),
+		})
+
+		return
+	}
+
+	logger.Log.Info(
+		"Doctor profile updated successfully",
+		zap.String("role", "doctor"),
+		zap.Uint("doctorID", doctorID),
+		zap.Uint("userID", userID),
+	)
+
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"message": "Profile updated successfully",
+	})
+
+}
+
+func (h *doctorHandler) UpdateDoctorProfilePhoto(c *gin.Context) {
+	logger.Log.Info("Doctor profile photo updation started")
+
+	// Get user ID
+
+	userID, err := getUserID(c)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid user ID",
+		})
+		return
+	}
+
+	doctorID, err := getDoctorID(c)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+
+	logger.Log.Info(
+		"Doctor user identified",
+		zap.Uint("user_id", userID),
+		zap.Uint("doctor_id", doctorID),
+	)
+
+	var photoFile multipart.File
+	var photoHeader *multipart.FileHeader
+
+	file, header, err := c.Request.FormFile("photo")
+
+	if err == nil {
+		photoFile = file
+		photoHeader = header
+
+		defer photoFile.Close()
+	} else if !errors.Is(err, http.ErrMissingFile) {
+		logger.Log.Error(
+			"Failed to read profile photo",
+			zap.Uint("doctorID", doctorID),
+			zap.Error(err),
+		)
+
+		c.JSON(http.StatusBadRequest, gin.H{
+			"success": false,
+			"message": "Failed to read profile photo",
+		})
+		return
+	}
+
+	if photoFile != nil {
+
+		photoFile, err := h.fileService.UpdateprofilePhoto(
+			c.Request.Context(),
+			userID,
+			models.FileCategoryProfilePhoto,
+			photoFile,
+			photoHeader, "",
+		)
+
+		if err != nil {
+
+			logger.Log.Error(
+				"Failed to upload profile photo to Cloudinary",
+				zap.String("role", "doctor"),
+				zap.Uint("doctorID", doctorID),
+				zap.Uint("userID", userID),
+				zap.Error(err),
+			)
+
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"success": false,
+				"message": "Profile completed, but failed to upload profile photo",
+			})
+			return
+		}
+
+		logger.Log.Info(
+			"Profile photo uploaded successfully",
+			zap.String("role", "doctor"),
+			zap.Uint("doctorID", doctorID),
+			zap.Uint("userID", userID),
+		)
+		c.JSON(http.StatusOK, gin.H{
+			"success":      true,
+			"profilePhoto": photoFile.SecureURL,
+			"message":      "Profile photo updated",
+		})
+		return
+	}
+	c.JSON(http.StatusBadRequest, gin.H{
+		"success": false,
+
+		"message": "Profile photo update failed",
+	})
+
+}
+
 // Doctor Dashboard
-// --------------------------------------------------
 
 func (h *doctorHandler) Dashboard(c *gin.Context) {
 
@@ -60,46 +368,238 @@ func (h *doctorHandler) Dashboard(c *gin.Context) {
 		zap.Uint("doctor_id", doctorID),
 	)
 
-	isProfileComplete := h.doctorService.IsProfileComplete(doctorID)
-
+	doctor := h.doctorService.GetDoctorByID(doctorID)
+	doctorStatus := doctor.VerificationStatus
 	logger.Log.Info(
-		"Doctor profile completion status checked",
+		"Doctor profile fetched",
 		zap.Uint("doctor_id", doctorID),
-		zap.Bool("profile_complete", isProfileComplete),
+		zap.String("profile_status", string(doctorStatus)),
 	)
 
-	if isProfileComplete {
-
+	switch doctorStatus {
+	case "incomplete":
 		logger.Log.Info(
-			"Showing doctor verification page",
+			"Showing doctor complete profile page",
 			zap.Uint("doctor_id", doctorID),
 		)
 
 		c.HTML(
 			http.StatusOK,
-			"doctorForVerification.html",
-			nil,
-		)
-
-	} else {
-
+			"doctorCompleteProfile.html", gin.H{})
+	case "completeLevel1":
 		logger.Log.Info(
-			"Showing doctor profile completion page",
+			"Showing doctor complete profile level 2 page",
 			zap.Uint("doctor_id", doctorID),
 		)
 
 		c.HTML(
 			http.StatusOK,
-			"doctorCompleteProfile.html",
-			nil,
+			"doctorCompleteProfile2.html", gin.H{})
+	case "completeLevel2":
+		logger.Log.Info(
+			"Showing doctor complete profile level 3 page",
+			zap.Uint("doctor_id", doctorID),
 		)
+
+		c.HTML(
+			http.StatusOK,
+			"doctorCompleteProfile3.html", gin.H{})
+	case "pending":
+		logger.Log.Info(
+			"Showing doctor dashboard waiting for verification",
+			zap.Uint("doctor_id", doctorID),
+		)
+
+		h.DoctorHome(c)
+
+	case "verified":
+
+		logger.Log.Info(
+			"Showing doctor home page",
+			zap.Uint("doctor_id", doctorID),
+		)
+
+		h.DoctorDashboard(c)
+	case "rejected":
+		logger.Log.Info(
+			"Showing rejected doctor home page",
+			zap.Uint("doctor_id", doctorID),
+		)
+
+		c.HTML(http.StatusOK, "doctorRejected.html", nil)
 	}
 }
 
-// --------------------------------------------------
-// Change Password
-// --------------------------------------------------
+//doctor dashboard for verified doctor
 
+func (h *doctorHandler) DoctorDashboard(c *gin.Context) {
+
+	logger.Log.Info(
+		"Doctor home request started",
+		zap.String("role", "doctor"),
+	)
+
+	userID, err := getUserID(c)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to get doctor ID",
+			zap.String("role", "doctor"),
+			zap.Uint("doctorID", userID),
+			zap.Error(err),
+		)
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+	doctorID, err := getDoctorID(c)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to get doctor ID",
+			zap.String("role", "doctor"),
+			zap.Uint("doctorID", doctorID),
+			zap.Error(err),
+		)
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+	logger.Log.Info("loading doctors home page",
+		zap.Uint("doctorID", doctorID), zap.Uint("userID", userID))
+	doctor, err := h.doctorService.GetDoctorProfile(userID)
+	if err != nil {
+
+		logger.Log.Error("error fetching users : ",
+			zap.Error(err))
+
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Something went wrong. Please try again later.",
+		})
+		return
+
+	}
+	profilePhoto := h.fileService.GetProfilePhotoByUserID(userID)
+	stats, err := h.doctorService.GetDashboardData(doctorID)
+	if err != nil {
+		logger.Log.Error("Failed to load doctor dashboard", zap.Error(err))
+		c.HTML(http.StatusInternalServerError, "doctorDashboard.html", gin.H{
+			"message": "Could not load the dashboard. Statistics shown might not be correct",
+		})
+		return
+	}
+	result, err := h.doctorService.GetWalletDashboard(
+		doctorID,
+		time.Now(),
+		time.Local,
+	)
+	if err != nil {
+		logger.Log.Error("Failed to load doctor wallet dashboard",
+			zap.Uint("doctorID", doctorID),
+			zap.Error(err),
+		)
+
+		c.HTML(http.StatusInternalServerError, "doctorDashboard.html", gin.H{
+			"message": "Could not load the dashboard. Statistics shown might not be correct",
+		})
+
+	}
+
+	c.HTML(http.StatusOK,
+		"doctorDashboard.html",
+		gin.H{"doctor": doctor,
+			"profilePhoto":          profilePhoto.SecureURL,
+			"todayAppointments":     stats.TodayAppointments,
+			"pendingAppointments":   stats.PendingAppointments,
+			"cancelledAppointments": stats.CancelledAppointments,
+			"newPatients":           stats.NewPatients,
+			"wallet":                result,
+		})
+
+}
+
+// doctor home page after completing profile
+func (h *doctorHandler) DoctorHome(c *gin.Context) {
+
+	logger.Log.Info(
+		"Doctor home request started",
+		zap.String("role", "doctor"),
+	)
+
+	userID, err := getUserID(c)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to get user ID",
+			zap.String("role", "doctor"),
+			zap.Uint("userID", userID),
+			zap.Error(err),
+		)
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid user ID",
+		})
+		return
+	}
+	doctorID, err := getDoctorID(c)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to get doctor ID",
+			zap.String("role", "doctor"),
+			zap.Uint("doctorID", doctorID),
+			zap.Error(err),
+		)
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+	logger.Log.Info("loading doctors home page",
+		zap.Uint("doctorID", doctorID), zap.Uint("userID", userID))
+	profile, err := h.doctorService.GetDoctorProfile(userID)
+	if err != nil {
+
+		logger.Log.Error("error fetching users : ",
+			zap.Error(err))
+
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Something went wrong. Please try again later.",
+		})
+		return
+
+	}
+	profilePhoto := h.fileService.GetProfilePhotoByUserID(userID)
+
+	documents, err := h.fileService.GetDoctorDocuments(userID)
+	if err != nil {
+
+		logger.Log.Error("error fetching users : ",
+			zap.Error(err))
+
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Something went wrong. Please try again later.",
+		})
+		return
+
+	}
+	logger.Log.Info("documents fetched",
+		zap.Uint("userID", userID))
+	experience, err := h.doctorService.GetDoctorExperience(doctorID)
+	logger.Log.Info("experience details fetched",
+		zap.Uint("userID", userID))
+	c.HTML(http.StatusOK,
+		"doctorWaitingForVerification.html",
+		gin.H{"profile": profile,
+			"profilePhoto": profilePhoto.SecureURL,
+			"documents":    documents,
+			"experience":   experience,
+		})
+
+}
+
+// Change Password
 func (h *doctorHandler) ChangePassword(c *gin.Context) {
 
 	logger.Log.Info("Doctor change password page requested")
@@ -111,22 +611,15 @@ func (h *doctorHandler) ChangePassword(c *gin.Context) {
 	)
 }
 
-// --------------------------------------------------
 // Logout
-// --------------------------------------------------
-
 func (h *doctorHandler) Logout(c *gin.Context) {
 
 	logger.Log.Info("Doctor logout requested")
-
 	utils.Logout(c, "/doctor/login")
-
 	logger.Log.Info("Doctor logged out successfully")
 }
 
-// --------------------------------------------------
 // Update Password
-// --------------------------------------------------
 
 func (h *doctorHandler) UpdatePassword(c *gin.Context) {
 
@@ -135,629 +628,416 @@ func (h *doctorHandler) UpdatePassword(c *gin.Context) {
 	// Password update logic will be implemented here.
 }
 
-// --------------------------------------------------
-// Complete Profile
-// --------------------------------------------------
+// find user id
+func getUserID(c *gin.Context) (uint, error) {
+	value, exists := c.Get("UserID")
+	if !exists {
+		return 0, errors.New("user ID not found")
+	}
 
-func (h *doctorHandler) CompleteProfile(c *gin.Context) {
+	id, ok := value.(uint)
+	if !ok {
+		return 0, errors.New("invalid user ID type")
+	}
 
-	logger.Log.Info("Doctor complete profile page requested")
-
-	c.HTML(
-		http.StatusOK,
-		"doctorCompleteProfile.html",
-		nil,
-	)
+	return id, nil
 }
 
-// --------------------------------------------------
-// Verification Pending
-// --------------------------------------------------
+func getDoctorID(c *gin.Context) (uint, error) {
+	value, exists := c.Get("RoleID")
+	if !exists {
+		return 0, errors.New("doctor ID not found")
+	}
 
-func (h *doctorHandler) VerificationPending(c *gin.Context) {
+	id, ok := value.(uint)
+	if !ok {
+		return 0, errors.New("invalid doctor ID type")
+	}
 
-	logger.Log.Info("Doctor verification pending page requested")
-
-	c.HTML(
-		http.StatusOK,
-		"doctorWaitingForVerification.html",
-		nil,
-	)
+	return id, nil
 }
 
-// --------------------------------------------------
-// Profile Rejected
-// --------------------------------------------------
-
-func (h *doctorHandler) ProfileRejected(c *gin.Context) {
-
-	logger.Log.Info("Doctor profile rejected page requested")
-
-	c.HTML(
-		http.StatusOK,
-		"profile-rejected.html",
-		nil,
-	)
-}
-
-// --------------------------------------------------
 // Submit Doctor Verification
-// --------------------------------------------------
 
-func (h *doctorHandler) SubmitVerification(c *gin.Context) {
+func (h *doctorHandler) CompleteProfileStep1(c *gin.Context) {
 
 	logger.Log.Info("Doctor profile submission started")
 
 	// Get user ID
 
-	userIDValue, exists := c.Get("UserID")
-
-	if !exists {
-
-		logger.Log.Warn(
-			"Doctor profile submission failed: user ID not found",
-		)
-
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"success": false,
-			"message": "Unauthorized",
-		})
-
-		return
-	}
-
-	userID, ok := userIDValue.(uint)
-
-	if !ok {
-
-		logger.Log.Warn(
-			"Doctor profile submission failed: invalid user ID type",
-		)
-
+	userID, err := getUserID(c)
+	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{
 			"success": false,
 			"message": "Invalid user ID",
 		})
+		return
+	}
 
+	doctorID, err := getDoctorID(c)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
 		return
 	}
 
 	logger.Log.Info(
 		"Doctor user identified",
 		zap.Uint("user_id", userID),
+		zap.Uint("doctor_id", doctorID),
 	)
 
-	var input dto.DoctorProfileSubmission
-	var messages []string
+	var input dto.DoctorCompleteProfile1
 
-	// Parse profile data
-
-	input.ProfessionalRole = c.PostForm("professional_role")
-	input.HospitalAddress = c.PostForm("hospital_address")
-	input.Biography = c.PostForm("biography")
-
-	// Department
-
-	departmentID, err := strconv.ParseUint(
-		c.PostForm("department_id"),
-		10,
-		64,
-	)
-
-	if err != nil {
-
-		logger.Log.Warn(
-			"Invalid department ID",
-			zap.Uint("user_id", userID),
-			zap.String("error", err.Error()),
-		)
-
-		messages = append(
-			messages,
-			"Invalid department ID",
-		)
-
-	} else {
-
-		input.DepartmentID = uint(departmentID)
-
-		logger.Log.Info(
-			"Department ID parsed",
-			zap.Uint("user_id", userID),
-			zap.Uint("department_id", input.DepartmentID),
-		)
+	if err := c.ShouldBind(&input); err != nil {
+		logger.Log.Error("Validation error", zap.Error(err))
+		c.JSON(http.StatusBadRequest, gin.H{
+			"success": false,
+			"message": "Invalid data provided. Please check your input and try again.",
+		})
+		return
 	}
 
-	// Experience
-
-	experience, err := strconv.ParseUint(
-		c.PostForm("experience"),
-		10,
-		64,
-	)
-
-	if err != nil {
-
-		logger.Log.Warn(
-			"Invalid years of experience",
-			zap.Uint("user_id", userID),
-			zap.String("error", err.Error()),
-		)
-
-		messages = append(
-			messages,
-			"Invalid years of experience",
-		)
-
-	} else {
-
-		input.Experience = uint(experience)
-
-		logger.Log.Info(
-			"Doctor experience parsed",
-			zap.Uint("user_id", userID),
-			zap.Uint("experience", input.Experience),
-		)
-	}
-
-	// Qualifications
-
-	qualificationsJSON := c.PostForm("qualifications")
-
-	if qualificationsJSON != "" {
-
-		err = json.Unmarshal(
-			[]byte(qualificationsJSON),
-			&input.Qualifications,
-		)
-
-		if err != nil {
-
-			logger.Log.Warn(
-				"Invalid qualifications data",
-				zap.Uint("user_id", userID),
-				zap.String("error", err.Error()),
-			)
-
-			messages = append(
-				messages,
-				"Invalid qualifications data",
-			)
-
-		} else {
-
-			logger.Log.Info(
-				"Doctor qualifications parsed",
-				zap.Uint("user_id", userID),
-				zap.Int("qualification_count", len(input.Qualifications)),
-			)
-		}
-	}
-
-	// Experiences
-
-	experiencesJSON := c.PostForm("experiences")
-
-	if experiencesJSON != "" {
-
-		err = json.Unmarshal(
-			[]byte(experiencesJSON),
-			&input.Experiences,
-		)
-
-		if err != nil {
-
-			logger.Log.Warn(
-				"Invalid professional experience data",
-				zap.Uint("user_id", userID),
-				zap.String("error", err.Error()),
-			)
-
-			messages = append(
-				messages,
-				"Invalid professional experience data",
-			)
-
-		} else {
-
-			logger.Log.Info(
-				"Doctor professional experiences parsed",
-				zap.Uint("user_id", userID),
-				zap.Int("experience_count", len(input.Experiences)),
-			)
-		}
-	}
-
-	// Update doctor profile
-
-	logger.Log.Info(
-		"Updating doctor profile",
-		zap.Uint("user_id", userID),
-	)
-
-	err = h.doctorService.SubmitDoctorProfile(
-		userID,
-		input,
-	)
+	err = h.doctorService.CompleteProfile1(&input, doctorID)
 
 	if err != nil {
 
 		logger.Log.Error(
-			"Doctor profile update failed",
+			"Failed to fetch doctor basic profile",
 			zap.Uint("user_id", userID),
 			zap.Error(err),
 		)
 
-		messages = append(
-			messages,
-			"Profile update failed: "+err.Error(),
-		)
-
-	} else {
-
-		logger.Log.Info(
-			"Doctor profile updated successfully",
-			zap.Uint("user_id", userID),
-		)
-	}
-
-	// Profile photo
-
-	var profilePhotoResult interface{}
-
-	file, header, err := c.Request.FormFile("file")
-
-	if err != nil {
-
-		logger.Log.Info(
-			"Doctor profile photo not uploaded",
-			zap.Uint("user_id", userID),
-		)
-
-		messages = append(
-			messages,
-			"Profile photo was not uploaded",
-		)
-
-	} else {
-
-		defer file.Close()
-
-		category := models.FileCategoryProfilePhoto
-
-		logger.Log.Info(
-			"Doctor profile photo received",
-			zap.Uint("user_id", userID),
-			zap.String("filename", header.Filename),
-		)
-
-		// Validate profile photo
-
-		if err := validateFile(category, header); err != nil {
-
-			logger.Log.Warn(
-				"Doctor profile photo validation failed",
-				zap.Uint("user_id", userID),
-				zap.String("filename", header.Filename),
-				zap.Error(err),
-			)
-
-			messages = append(
-				messages,
-				"Profile photo: "+err.Error(),
-			)
-
-		} else {
-
-			// Upload profile photo
-
-			result, err := h.fileService.UploadFile(
-				c.Request.Context(),
-				userID,
-				category,
-				file,
-				header,
-			)
-
-			if err != nil {
-
-				logger.Log.Error(
-					"Doctor profile photo upload failed",
-					zap.Uint("user_id", userID),
-					zap.String("filename", header.Filename),
-					zap.Error(err),
-				)
-
-				messages = append(
-					messages,
-					"Profile photo upload failed: "+err.Error(),
-				)
-
-			} else {
-
-				logger.Log.Info(
-					"Doctor profile photo uploaded successfully",
-					zap.Uint("user_id", userID),
-					zap.String("filename", header.Filename),
-				)
-
-				profilePhotoResult = result
-			}
-		}
-	}
-
-	// Verification documents
-
-	var uploadedDocuments []interface{}
-
-	multipartForm, err := c.MultipartForm()
-
-	if err != nil {
-
-		logger.Log.Warn(
-			"Could not read multipart form",
-			zap.Uint("user_id", userID),
-			zap.Error(err),
-		)
-
-		messages = append(
-			messages,
-			"Could not read uploaded documents",
-		)
-
-	} else {
-
-		documentFiles := multipartForm.File["documents"]
-		documentCategories := c.PostFormArray("document_categories")
-		documentRemarks := c.PostFormArray("document_remarks")
-
-		logger.Log.Info(
-			"Doctor verification documents received",
-			zap.Uint("user_id", userID),
-			zap.Int("document_count", len(documentFiles)),
-		)
-
-		// No documents is not an error.
-		// The doctor can upload them later.
-
-		if len(documentFiles) > 0 {
-
-			// Validate document information
-
-			if len(documentCategories) != len(documentFiles) ||
-				len(documentRemarks) != len(documentFiles) {
-
-				logger.Log.Warn(
-					"Doctor document information is incomplete",
-					zap.Uint("user_id", userID),
-					zap.Int("document_count", len(documentFiles)),
-					zap.Int("category_count", len(documentCategories)),
-					zap.Int("remarks_count", len(documentRemarks)),
-				)
-
-				messages = append(
-					messages,
-					"Some document information is incomplete",
-				)
-
-			} else {
-
-				for i, documentHeader := range documentFiles {
-
-					category := models.FileCategory(
-						documentCategories[i],
-					)
-
-					remarks := documentRemarks[i]
-
-					// Validate category
-
-					switch category {
-
-					case models.FileCategoryDoctorCertificate,
-						models.FileCategoryIdentityProof,
-						models.FileCategoryExperienceProof:
-
-					default:
-
-						logger.Log.Warn(
-							"Invalid doctor document category",
-							zap.Uint("user_id", userID),
-							zap.String("filename", documentHeader.Filename),
-							zap.String("category", string(category)),
-						)
-
-						messages = append(
-							messages,
-							documentHeader.Filename+
-								": invalid document category",
-						)
-
-						continue
-					}
-
-					// Validate file
-
-					if err := validateFile(
-						category,
-						documentHeader,
-					); err != nil {
-
-						logger.Log.Warn(
-							"Doctor document validation failed",
-							zap.Uint("user_id", userID),
-							zap.String("filename", documentHeader.Filename),
-							zap.String("category", string(category)),
-							zap.Error(err),
-						)
-
-						messages = append(
-							messages,
-							documentHeader.Filename+
-								": "+err.Error(),
-						)
-
-						continue
-					}
-
-					// Open file
-
-					documentFile, err :=
-						documentHeader.Open()
-
-					if err != nil {
-
-						logger.Log.Error(
-							"Unable to open doctor document",
-							zap.Uint("user_id", userID),
-							zap.String("filename", documentHeader.Filename),
-							zap.Error(err),
-						)
-
-						messages = append(
-							messages,
-							documentHeader.Filename+
-								": unable to open file",
-						)
-
-						continue
-					}
-
-					// Upload document
-
-					logger.Log.Info(
-						"Uploading doctor verification document",
-						zap.Uint("user_id", userID),
-						zap.String("filename", documentHeader.Filename),
-						zap.String("category", string(category)),
-					)
-
-					result, err := h.fileService.UploadFile(
-						c.Request.Context(),
-						userID,
-						category,
-						documentFile,
-						documentHeader,
-					)
-
-					documentFile.Close()
-
-					if err != nil {
-
-						logger.Log.Error(
-							"Doctor document upload failed",
-							zap.Uint("user_id", userID),
-							zap.String("filename", documentHeader.Filename),
-							zap.String("category", string(category)),
-							zap.Error(err),
-						)
-
-						messages = append(
-							messages,
-							documentHeader.Filename+
-								": upload failed - "+
-								err.Error(),
-						)
-
-						continue
-					}
-
-					// Successfully uploaded
-
-					logger.Log.Info(
-						"Doctor verification document uploaded successfully",
-						zap.Uint("user_id", userID),
-						zap.String("filename", documentHeader.Filename),
-						zap.String("category", string(category)),
-					)
-
-					uploadedDocuments = append(
-						uploadedDocuments,
-						gin.H{
-							"file":    result,
-							"remarks": remarks,
-						},
-					)
-				}
-			}
-		}
-	}
-
-	// Final response
-
-	response := gin.H{
-		"success": true,
-		"message": "Profile update completed",
-	}
-
-	if profilePhotoResult != nil {
-
-		response["profile_photo"] = profilePhotoResult
-	}
-
-	if len(uploadedDocuments) > 0 {
-
-		response["documents"] = uploadedDocuments
-	}
-
-	if len(messages) > 0 {
-
-		response["messages"] = messages
-	}
-
-	logger.Log.Info(
-		"Doctor profile submission completed",
-		zap.Uint("user_id", userID),
-		zap.Bool("profile_photo_uploaded", profilePhotoResult != nil),
-		zap.Int("documents_uploaded", len(uploadedDocuments)),
-		zap.Int("message_count", len(messages)),
-	)
-
-	c.JSON(
-		http.StatusOK,
-		response,
-	)
-}
-
-// --------------------------------------------------
-// Get Doctor Basic Profile
-// --------------------------------------------------
-
-func (h *doctorHandler) GetDoctorBasicProfile(c *gin.Context) {
-
-	logger.Log.Info(
-		"Doctor basic profile requested",
-	)
-
-	userIDValue, exists := c.Get("UserID")
-
-	if !exists {
-
-		logger.Log.Warn(
-			"Doctor basic profile request failed: user ID not found",
-		)
-
-		c.JSON(http.StatusUnauthorized, gin.H{
+		c.JSON(http.StatusInternalServerError, gin.H{
 			"success": false,
-			"message": "Unauthorized",
+			"message": err.Error(),
 		})
 
 		return
 	}
 
-	userID, ok := userIDValue.(uint)
+	var photoFile multipart.File
+	var photoHeader *multipart.FileHeader
 
-	if !ok {
+	file, header, err := c.Request.FormFile("photo")
 
-		logger.Log.Warn(
-			"Doctor basic profile request failed: invalid user ID type",
+	if err == nil {
+		photoFile = file
+		photoHeader = header
+
+		defer photoFile.Close()
+	} else if !errors.Is(err, http.ErrMissingFile) {
+		logger.Log.Error(
+			"Failed to read profile photo",
+			zap.Uint("doctorID", doctorID),
+			zap.Error(err),
 		)
 
+		c.JSON(http.StatusBadRequest, gin.H{
+			"success": false,
+			"message": "Failed to read profile photo",
+		})
+		return
+	}
+
+	if photoFile != nil {
+
+		_, err := h.fileService.UploadFile(
+			c.Request.Context(),
+			userID,
+			models.FileCategoryProfilePhoto,
+			photoFile,
+			photoHeader, "",
+		)
+
+		if err != nil {
+
+			logger.Log.Error(
+				"Failed to upload profile photo to Cloudinary",
+				zap.String("role", "doctor"),
+				zap.Uint("doctorID", doctorID),
+				zap.Uint("userID", userID),
+				zap.Error(err),
+			)
+
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"success": false,
+				"message": "Profile completed, but failed to upload profile photo",
+			})
+			return
+		}
+
+		logger.Log.Info(
+			"Profile photo uploaded successfully",
+			zap.String("role", "doctor"),
+			zap.Uint("doctorID", doctorID),
+			zap.Uint("userID", userID),
+		)
+	}
+
+	logger.Log.Info(
+		"Doctor profile level 1 completed successfully",
+		zap.String("role", "doctor"),
+		zap.Uint("doctorID", doctorID),
+		zap.Uint("userID", userID),
+	)
+
+	c.JSON(http.StatusOK, gin.H{
+		"success":  true,
+		"message":  "Profile level 1 completed successfully",
+		"redirect": "/doctor/completeProfileStep2",
+	})
+
+}
+
+//doctor complete profiile level 2
+
+func (h *doctorHandler) CompleteProfileStep2(c *gin.Context) {
+	status := models.VerificationStatus("completeLevel1")
+	err := h.doctorService.UpdateDoctorStatus(c.GetUint("UserID"), status)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to update doctor status",
+			zap.Uint("userID", c.GetUint("UserID")),
+			zap.Error(err),
+		)
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"success": false,
+			"message": "Failed!! Try again",
+		})
+		return
+	}
+
+	logger.Log.Info("Doctor profile level 2 page requested")
+
+	h.Dashboard(c)
+}
+
+func (h *doctorHandler) CompleteProfileStep3(c *gin.Context) {
+	logger.Log.Info("Doctor profile level 3 page requested")
+	err := h.doctorService.UpdateDoctorStatus(c.GetUint("UserID"), models.VerificationStatus("completeLevel2"))
+	if err != nil {
+		logger.Log.Error(
+			"Failed to update doctor status",
+			zap.Uint("userID", c.GetUint("UserID")),
+			zap.Error(err),
+		)
+	} else {
+		logger.Log.Info(
+			"updated doctor status",
+			zap.Uint("userID", c.GetUint("UserID")),
+			zap.Error(err),
+		)
+	}
+	h.Dashboard(c)
+}
+
+func (h *doctorHandler) UploadDocument(c *gin.Context) {
+	userID, err := getUserID(c)
+	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{
 			"success": false,
 			"message": "Invalid user ID",
 		})
+		return
+	}
 
+	doctorID, err := getDoctorID(c)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+
+	var document multipart.File
+	var docHeader *multipart.FileHeader
+
+	file, header, err := c.Request.FormFile("file")
+
+	if err == nil {
+		document = file
+		docHeader = header
+
+		defer document.Close()
+	} else if !errors.Is(err, http.ErrMissingFile) {
+		logger.Log.Error(
+			"Failed to read document",
+			zap.Uint("doctorID", doctorID),
+			zap.Error(err),
+		)
+
+		c.JSON(http.StatusBadRequest, gin.H{
+			"success": false,
+			"message": "Failed to read document",
+		})
+		return
+	}
+	category := models.FileCategory(c.PostForm("category"))
+
+	remarks := c.PostForm("remarks")
+	if document != nil {
+
+		_, err := h.fileService.UploadFile(
+			c.Request.Context(),
+			userID,
+			category,
+			document,
+			docHeader,
+			remarks,
+		)
+
+		if err != nil {
+
+			logger.Log.Error(
+				"Failed to upload document to Cloudinary",
+				zap.String("role", "doctor"),
+				zap.Uint("doctorID", doctorID),
+				zap.Uint("userID", userID),
+				zap.Error(err),
+			)
+			logger.Log.Info(
+				"Document uploaded successfully",
+				zap.String("role", "doctor"),
+				zap.Uint("doctorID", doctorID),
+				zap.Uint("userID", userID),
+			)
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"success": false,
+				"message": "but failed to upload document",
+			})
+			return
+
+		}
+
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"message": "Document uploaded successfully",
+	})
+
+}
+func (h *doctorHandler) AddExperience(c *gin.Context) {
+	userID, err := getUserID(c)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid user ID",
+		})
+		return
+	}
+
+	doctorID, err := getDoctorID(c)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+
+	jobTitle := c.PostForm("jobTitle")
+	period := c.PostForm("period")
+	hospital := c.PostForm("hospital")
+	err = h.doctorService.AddProfessionalExperience(doctorID, userID, jobTitle, period, hospital)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to add professional experience",
+			zap.String("role", "doctor"),
+			zap.Uint("doctorID", doctorID),
+			zap.Uint("userID", userID),
+			zap.Error(err),
+		)
+
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"success": false,
+			"message": "Failed to add professional experience",
+		})
+		return
+	}
+
+	logger.Log.Info(
+		"Professional experience added successfully",
+		zap.String("role", "doctor"),
+		zap.Uint("doctorID", doctorID),
+		zap.Uint("userID", userID),
+	)
+
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"message": "Professional experience added successfully",
+	})
+
+}
+
+func (h *doctorHandler) SubmitForVerification(c *gin.Context) {
+	logger.Log.Info("Doctor prpofile submitted for verification")
+	err := h.doctorService.UpdateDoctorStatus(c.GetUint("UserID"), models.VerificationStatus("pending"))
+	if err != nil {
+		logger.Log.Error(
+			"Failed to update doctor status",
+			zap.Uint("userID", c.GetUint("UserID")),
+			zap.Error(err),
+		)
+	} else {
+		logger.Log.Info(
+			"updated doctor status",
+			zap.Uint("userID", c.GetUint("UserID")),
+			zap.Error(err),
+		)
+	}
+	h.Dashboard(c)
+
+}
+
+// delete experience
+func (h *doctorHandler) DeleteExperience(c *gin.Context) {
+
+	experienceID := c.Param("experienceID")
+	err := h.doctorService.DeleteExperience(experienceID)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to delete experience",
+			zap.String("experienceID", experienceID),
+			zap.Error(err),
+		)
+
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"success": false,
+			"message": "Failed to delete experience",
+		})
+		return
+	}
+	logger.Log.Info(
+		"deleted experience",
+		zap.String("experienceID", experienceID),
+		zap.Error(err),
+	)
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"message": "experience entry deleted successfully",
+	})
+
+}
+
+// Get Doctor Basic Profile
+
+func (h *doctorHandler) GetDoctorProfile(c *gin.Context) {
+
+	logger.Log.Info(
+		"Doctor profile requested",
+	)
+
+	userID, err := getUserID(c)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid user ID",
+		})
 		return
 	}
 
@@ -766,7 +1046,7 @@ func (h *doctorHandler) GetDoctorBasicProfile(c *gin.Context) {
 		zap.Uint("user_id", userID),
 	)
 
-	profile, err := h.doctorService.GetDoctorBasicProfile(userID)
+	profile, err := h.doctorService.GetDoctorProfile(userID)
 
 	if err != nil {
 
@@ -794,3 +1074,37 @@ func (h *doctorHandler) GetDoctorBasicProfile(c *gin.Context) {
 		"profile": profile,
 	})
 }
+
+// func (h *doctorHandler) GetProfileToSubmit(c *gin.Context) {
+
+// 	logger.Log.Info(
+// 		"Doctor profile requested",
+// 	)
+// 	userID, err := getUserID(c)
+// 	if err != nil {
+// 		c.JSON(http.StatusUnauthorized, gin.H{
+// 			"success": false,
+// 			"message": "Invalid user ID",
+// 		})
+// 		return
+// 	}
+
+// 	doctorID, err := getDoctorID(c)
+// 	if err != nil {
+// 		c.JSON(http.StatusUnauthorized, gin.H{
+// 			"success": false,
+// 			"message": "Invalid doctor ID",
+// 		})
+// 		return
+// 	}
+
+// 	profile, err := h.doctorService.GetProfileToSubmit(userID, doctorID)
+
+// 	c.JSON(
+// 		http.StatusOK, gin.H{
+// 			"success": true,
+// 			"profile": profile,
+// 		},
+// 	)
+
+// }

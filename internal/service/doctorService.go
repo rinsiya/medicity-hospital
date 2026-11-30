@@ -1,42 +1,95 @@
 package service
 
 import (
-	"errors"
+	"context"
+	"medicity/database"
 	"medicity/internal/dto"
 	"medicity/internal/models"
 	"medicity/internal/repository"
-	
+	"medicity/logger"
+	"time"
+
+	"go.uber.org/zap"
+	"gorm.io/gorm"
 )
 
 type DoctorService interface {
+	GetDoctorByID(doctorID uint) *models.Doctor
 
-    IsProfileComplete(doctorID uint) bool
+	GetDoctorByUserID(userID uint) *models.Doctor
+	UpdateDoctorStatus(userID uint, status models.VerificationStatus) error
 
-    GetDoctorByUserID(userID uint) *models.Doctor
+	GetDoctorProfile(userID uint) (*dto.DoctorProfileResponse, error)
+	AddProfessionalExperience(doctorID uint, userID uint, jobTitle string, period string, hospital string) error
+	//GetProfileToSubmit(userID uint,doctorID uint) (*dto.DoctorProfileToSubmit, error)
 
-    GetDoctorBasicProfile(userID uint) (*dto.DoctorBasicProfileResponse, error)
-
-    SubmitDoctorProfile(userID uint,input dto.DoctorProfileSubmission) error
+	CompleteProfile1(input *dto.DoctorCompleteProfile1, DoctorID uint) error
+	GetDoctorExperience(doctorID uint) ([]models.ProfessionalExperience, error)
+	DeleteExperience(experienceID string) error
+	UpdateDoctorProfile(input *dto.DoctorUpdateProfile, DoctorID uint, userID uint) error
+	GetDashboardData(doctorID uint) (repository.DoctorDashboardStats, error)
+	GetWalletDashboard(doctorID uint,
+		now time.Time,
+		location *time.Location,
+	) (repository.WalletDashboard, error)
+		GetAppointmentDetailsByID(
+		ctx context.Context,
+		appointmentID int64,
+	) (*models.Appointment, error)
 }
 
 type doctorService struct {
-	doctorRepo repository.DoctorRepository
+	doctorRepo      repository.DoctorRepository
+	userRepo        repository.UserRepository
+	appointmentRepo repository.AppointmentRepository
+	departmentRepo  repository.DepartmentRepository
 }
 
-func NewDoctorService(doctorRepo repository.DoctorRepository) DoctorService {
+func NewDoctorService(doctorRepo repository.DoctorRepository, userRepo repository.UserRepository, departmentRepo repository.DepartmentRepository,
+	appointmentRepo repository.AppointmentRepository,
+) DoctorService {
 	return &doctorService{
-		doctorRepo: doctorRepo,
+		doctorRepo:      doctorRepo,
+		userRepo:        userRepo,
+		departmentRepo:  departmentRepo,
+		appointmentRepo: appointmentRepo,
 	}
 }
 
-func (s *doctorService) IsProfileComplete(doctorID uint) bool {
-	isComplete, err := s.doctorRepo.IsProfileComplete(doctorID)
+func (s *doctorService) GetAppointmentDetailsByID(
+	ctx context.Context,
+	appointmentID int64,
+) (*models.Appointment, error) {
+	return s.doctorRepo.GetAppointmentDetailsByID(ctx, appointmentID)
+}
+func (s *doctorService) GetWalletDashboard(
+	doctorID uint,
+	now time.Time,
+	location *time.Location,
+) (repository.WalletDashboard, error) {
+	return s.doctorRepo.GetWalletDashboard(doctorID, now, location)
+}
+func (s *doctorService) GetDashboardData(doctorID uint) (repository.DoctorDashboardStats, error) {
+	return s.appointmentRepo.GetDashboardStats(doctorID, time.Now(), time.Local) // Use the app's configured timezone.
+
+}
+
+func (s *doctorService) DeleteExperience(experienceID string) error {
+	return s.doctorRepo.DeleteExperience(experienceID)
+}
+
+func (s *doctorService) GetDoctorExperience(doctorID uint) ([]models.ProfessionalExperience, error) {
+	return s.doctorRepo.GetDoctorExperience(doctorID)
+}
+
+func (s *doctorService) GetDoctorByID(doctorID uint) *models.Doctor {
+	doctor, err := s.doctorRepo.GetDoctorByID(doctorID)
 
 	if err != nil {
-		return false
+		return nil
 	}
 
-	return isComplete;
+	return doctor
 }
 
 func (s *doctorService) GetDoctorByUserID(userID uint) *models.Doctor {
@@ -48,27 +101,74 @@ func (s *doctorService) GetDoctorByUserID(userID uint) *models.Doctor {
 
 	return doctor
 }
-func (s *doctorService) SubmitDoctorProfile(userID uint,input dto.DoctorProfileSubmission) error {
 
-    doctor, err := s.doctorRepo.GetDoctorByUserID(userID)
+func (s *doctorService) CompleteProfile1(input *dto.DoctorCompleteProfile1, DoctorID uint) error {
 
-    if err != nil {
-        return err
-    }
+	return s.doctorRepo.CompleteProfile1(input, DoctorID)
+}
+func (s *doctorService) AddProfessionalExperience(doctorID uint, userID uint, jobTitle string, period string, hospital string) error {
+	err := s.doctorRepo.AddProfessionalExperience(doctorID, jobTitle, period, hospital)
+	if err != nil {
+		return err
+	}
 
-    if doctor == nil {
-        return errors.New("doctor not found")
-    }
+	return nil
+}
+func (s *doctorService) UpdateDoctorStatus(userID uint, status models.VerificationStatus) error {
+	return s.doctorRepo.UpdateDoctorStatus(userID, status)
+}
+func (s *doctorService) GetDoctorProfile(
+	userID uint,
+) (*dto.DoctorProfileResponse, error) {
 
-    return s.doctorRepo.SubmitDoctorProfile(
-        doctor.DoctorID,
-        input,
-    )
+	return s.doctorRepo.GetDoctorProfile(userID)
 }
 
-func (s *doctorService) GetDoctorBasicProfile(
-    userID uint,
-) (*dto.DoctorBasicProfileResponse, error) {
+func (s *doctorService) UpdateDoctorProfile(input *dto.DoctorUpdateProfile, DoctorID uint, UserID uint) error {
 
-    return s.doctorRepo.GetDoctorBasicProfile(userID)
+	err := database.DB.Transaction(func(tx *gorm.DB) error {
+
+		user := &models.User{
+			UserID: UserID,
+			Email:  input.Email,
+			Phone:  input.Phone,
+		}
+
+		if err := s.userRepo.UpdateDoctor(tx, user); err != nil {
+			logger.Log.Info("error",
+				zap.Error(err),
+			)
+			return err
+		}
+
+		department, err := s.departmentRepo.GetDepartmentID(tx, input.DepartmentName)
+		if err != nil {
+			logger.Log.Info("error",
+				zap.Error(err),
+			)
+			return err
+
+		}
+		doctor := &models.Doctor{
+			DoctorID:         DoctorID,
+			FirstName:        input.FirstName,
+			LastName:         input.LastName,
+			ProfessionalRole: input.ProfessionalRole,
+			DepartmentID:     &department.DepartmentID,
+			Experience:       input.Experience,
+			HospitalAddress:  input.HospitalAddress,
+		}
+
+		if err := s.doctorRepo.UpdateDoctorProfile(tx, doctor); err != nil {
+			logger.Log.Info("error",
+				zap.Error(err),
+			)
+			return err
+		}
+		return nil
+	})
+	logger.Log.Info("error",
+		zap.Error(err),
+	)
+	return err
 }

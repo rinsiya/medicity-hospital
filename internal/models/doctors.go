@@ -1,9 +1,9 @@
 package models
 
-
 type VerificationStatus string
 
 const (
+	IncompleteProfile   VerificationStatus = "incomplete"
 	PendingVerification VerificationStatus = "pending"
 	Verified            VerificationStatus = "verified"
 	Rejected            VerificationStatus = "rejected"
@@ -22,8 +22,11 @@ type Doctor struct {
 
 	DepartmentID *uint `gorm:"index"`
 
-	ConsultationFee int 
+	HospitalAddress string `gorm:"size:255"`
 
-	VerificationStatus VerificationStatus `gorm:"type:varchar(20);not null;default:'pending'"`
+	Experience uint
 
-	}
+	ConsultationFee int
+
+	VerificationStatus VerificationStatus `gorm:"type:varchar(20);not null;default:'incomplete'"`
+}

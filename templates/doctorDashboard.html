@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediCity — Doctor Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/dashboardd.css">
+</head>
+<body>
+  <div class="dashboard-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard" aria-label="MediCity admin dashboard">
+        <span class="brand-name"><span class="brand-cross">✚</span>MediCity</span>
+        <span class="brand-caption">Doctor Dashboard</span>
+      </a>
+      <nav class="nav-list" aria-label="Main navigation">
+        <a class="nav-link active" href="#dashboard"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg>Dashboard</a>
+        <a class="nav-link" href="/doctor/appointments"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h3M8 17h6"/></svg>Appointments</a>
+        <a class="nav-link" href="/doctor/availability"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M12 12v4l2.5 1.5"/></svg>Availability</a>
+        <a class="nav-link" href="/doctor/patients"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16 4.5a3.5 3.5 0 0 1 0 6.8M17 15h1a3 3 0 0 1 3 3v2"/></svg>Patients</a>
+        <a class="nav-link" href="/doctor/wallet"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M7 5V3h12v2M15.5 14h2"/><circle cx="15" cy="14" r=".5"/></svg>Wallet</a>
+        <a class="nav-link" href="/doctor/messages"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2 1.2-4.2A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>Messages</a>
+        <a class="nav-link" href="/doctor/reviews"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>Reviews</a>
+        <a class="nav-link" href="/doctor/bank"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-5 9 5H3ZM5 10v8M9 10v8M15 10v8M19 10v8M3 21h18M4 18h16"/></svg>Bank Account</a>
+      </nav>
+    </aside>
+
+    <main class="main-content" id="dashboard">
+      <header class="topbar">
+        <div class="search-control">
+          <label class="sr-only" for="search">Search patient records</label>
+          <select aria-label="Search category"><option>Patient Name</option><option>Appointment ID</option></select>
+          <span class="search-divider"></span>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="search" type="search" placeholder="Search patient records...">
+        </div>
+        <div class="topbar-right">
+          <button class="icon-button notification" aria-label="Notifications">♧<span class="notification-dot"></span></button>
+          <div class="doctor-profile">
+            <div class="doctor-copy"><strong>Dr.{{.doctor.FirstName}} {{.doctor.LastName}}</strong><span>{{.doctor.ProfessionalRole}}</span></div>
+            <div class="avatar" aria-label="Doctor profile photo"> 
+              <img class="avatar" aria-label="Doctor profile photo" src="{{.profilePhoto}}" alt="Dr.{{.doctor.FirstName}} {{.doctor.LastName}}" id="profileAvatarImg">
+</div>
+          </div>
+        </div>
+      </header>
+
+      <section class="welcome-row">
+        <h1>Welcome back, {{.doctor.FirstName}} {{.doctor.LastName}}</h1>
+  <div class="today-date">
+  <span id="todayWeekday"></span>
+  <strong id="todayFullDate"></strong>
+</div>    </section>
+
+      <section class="panel statistics-panel" aria-labelledby="stats-heading">
+        <h2 id="stats-heading">Today’s statistics</h2>
+        <div class="stat-grid">
+          <article class="stat-card"><span class="card-icon">♧</span><span class="stat-label">total appointments</span><strong>{{.todayAppointments}}</strong></article>
+          <article class="stat-card"><span class="card-icon">♟</span><span class="stat-label">pending appointments<br>(Today)</span><strong>{{.pendingAppointments}}</strong></article>
+          <article class="stat-card"><span class="card-icon">♟</span><span class="stat-label">New Patients</span><strong>{{.newPatients}}</strong></article>
+          <article class="stat-card"><span class="card-icon">♟</span><span class="stat-label">Cancelled<br>Appointments</span><strong>{{.cancelledAppointments}}</strong></article>
+        </div>
+      </section>
+
+      <section class="panel wallet-panel" id="wallet" aria-labelledby="wallet-heading">
+        <h2 id="wallet-heading">Wallet data</h2>
+        <div class="wallet-grid">
+          <article class="wallet-card balance-card">
+            <span class="wallet-icon">▣</span><span class="activity-pill">ACTIVE WALLET</span>
+            <span class="wallet-label">Available Balance</span><strong>{{.wallet.AvailableBalance}}</strong>
+          </article>
+          <article class="wallet-card"><span class="wallet-icon purple">▣</span><span class="wallet-label">Total Earnings</span><strong>{{.wallet.TotalEarned}}</strong></article>
+                    <article class="wallet-card">
+          <span class="wallet-icon green">♧</span>
+  <span class="wallet-label">Appointment growth</span>
+  {{with .wallet.AppointmentGrowthPercent}}
+    <strong>{{printf "%.1f%%" .}}</strong>
+  {{else}}
+    <strong>—</strong>
+  {{end}}
+  <small>month to month</small>
+</article>
+   <article class="wallet-card">
+  <span class="wallet-icon red">◉</span>
+  {{with .wallet.LastWithdrawal}}
+    <span class="wallet-label">Last Withdrawal Request (Status: {{.Status}})</span>
+    <strong>₹{{.Amount}}</strong>
+  {{else}}
+    <span class="wallet-label">Last Withdrawal Request</span>
+    <strong>None yet</strong>
+  {{end}}
+</article>  </div>
+      </section>
+
+      <section class="schedule-panel" id="appointments" aria-labelledby="schedule-heading">
+        <div class="schedule-header">
+          <h2 id="schedule-heading"><span class="clock-icon">◷</span>Today’s Schedule</h2>
+          <a href="/doctor/appointments">View All Appointments</a>
+        </div>
+         <span class="wallet-label">(Most recent 5 appointments)</span>
+        <div class="table-wrap">
+         <table class="data-table">
+  <thead>
+    <tr>
+      <th>Patient name</th>
+      <th>Gender</th>
+      <th>Age</th>
+      <th>Time</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody id="recentAppointmentsBody"></tbody>
+</table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+  <script>
+
+
+
+
+//calculate age of user from DOB
+      function calculateAge(dob) {
+
+            const birthDate = new Date(dob);
+            const today = new Date();
+
+            let age = today.getFullYear() - birthDate.getFullYear();
+
+            const monthDifference =
+                today.getMonth() - birthDate.getMonth();
+
+            if (
+                monthDifference < 0 ||
+                (
+                    monthDifference === 0 &&
+                    today.getDate() < birthDate.getDate()
+                )
+            ) {
+                age--;
+            }
+
+            return age;
+        }
+
+  const today = new Date();
+
+  document.getElementById('todayWeekday').textContent =
+    new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(today);
+
+  document.getElementById('todayFullDate').textContent =
+    new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    }).format(today);
+
+    document.addEventListener('DOMContentLoaded', () => {
+  const table = document.querySelector('.data-table');
+
+  table?.querySelector('tbody')?.addEventListener('click', (event) => {
+    const row = event.target.closest('tr');
+    if (!row || !table.contains(row)) return;
+
+    table.querySelectorAll('tbody tr.highlight-row').forEach((selectedRow) => {
+      selectedRow.classList.remove('highlight-row');
+    });
+
+    row.classList.add('highlight-row');
+  });
+});
+
+async function loadRecentAppointments() {
+  const tbody = document.getElementById('recentAppointmentsBody');
+  if (!tbody) return;
+
+  tbody.innerHTML = '<tr><td colspan="6">Loading appointments...</td></tr>';
+
+  try {
+    const response = await fetch('/doctor/recentAppointment', {
+      method: 'GET',
+      credentials: 'include',
+      headers: { Accept: 'application/json' }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || data.success === false) {
+      throw new Error(data.message || 'Could not load appointments.');
+    }
+
+    const appointments = Array.isArray(data)
+      ? data
+      : data.appointments ?? data.recentAppointments ?? [];
+
+    tbody.replaceChildren();
+ console.log('Recent appointments:', data);
+    if (!appointments.length) {
+      tbody.innerHTML = '<tr><td colspan="6">No recent appointments.</td></tr>';
+      return;
+    }
+
+    appointments.slice(0, 5).forEach((appointment) => {
+      const name = appointment.patientName ?? 'Unknown patient';
+      const status = String(appointment.status ?? 'pending').toLowerCase();
+      const statusClass = ['completed', 'cancelled', 'pending'].includes(status)
+        ? status
+        : 'pending';
+
+      const date = new Date(appointment.dateTime);
+      const time = Number.isNaN(date.getTime())
+        ? '—'
+        : date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const row = document.createElement('tr');
+
+      const patientCell = document.createElement('td');
+      const patient = document.createElement('span');
+      patient.className = 'patient';
+
+      const avatar = document.createElement('span');
+      avatar.className = 'patient-avatar';
+      avatar.textContent = name
+        .split(/\s+/)
+        .map((part) => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+
+      const patientName = document.createElement('span');
+      patientName.textContent = name;
+
+      patient.append(avatar, patientName);
+      patientCell.appendChild(patient);
+
+      const genderCell = document.createElement('td');
+      genderCell.textContent = appointment.gender ?? '—';
+
+      const ageCell = document.createElement('td');
+const age = calculateAge(appointment.age);
+
+
+      ageCell.textContent = age ?? '—';
+
+      const timeCell = document.createElement('td');
+      timeCell.textContent = time;
+
+      const statusCell = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = `status ${statusClass}`;
+      badge.textContent = `● ${status[0].toUpperCase()}${status.slice(1)}`;
+      statusCell.appendChild(badge);
+
+      const actionsCell = document.createElement('td');
+      actionsCell.textContent = '—';
+
+      row.append(
+        patientCell,
+        genderCell,
+        ageCell,
+        timeCell,
+        statusCell,
+        actionsCell
+      );
+
+      tbody.appendChild(row);
+    });
+  } catch (error) {
+    console.error('Failed to load recent appointments:', error);
+    tbody.innerHTML =
+      '<tr><td colspan="6">Could not load appointments. Please try again.</td></tr>';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', loadRecentAppointments);
+</script>
+</body>
+</html>

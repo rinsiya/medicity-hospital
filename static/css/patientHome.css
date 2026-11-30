@@ -470,7 +470,8 @@ td b {
 }
 .profile-picture {
   display: block;
-
+  width: 47px;
+  height: 47px;
   margin: 0 auto 7px;
   object-fit: cover;
   border-radius: 50%;
@@ -479,7 +480,7 @@ td b {
 }
 .avatar {
     width: 47px;
-    height: 47px;overflow: hidden;
+    height: 47px;
     margin: 0 auto 7px;
     border-radius: 50%;
     border: 2px solid white;

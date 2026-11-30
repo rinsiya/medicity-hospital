@@ -8,8 +8,9 @@ const (
 	FileCategoryDoctorCertificate FileCategory = "doctor_certificate"
 	FileCategoryMedicalReport     FileCategory = "medical_report"
 	FileCategoryIdentityProof     FileCategory = "identity_proof"
+	FileCategoryMedicalLicense    FileCategory = "medical_license"
 	FileCategoryProfilePhoto      FileCategory = "profile_photo"
-	FileCategoryExperienceProof             FileCategory = "other"
+	FileCategoryExperienceProof   FileCategory = "experience_proof"
 )
 
 type File struct {

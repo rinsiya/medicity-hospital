@@ -332,6 +332,7 @@ func (s *signupService) CreateUser(phone string) (*models.User,error) {
 				UserID:    user.UserID,
 				FirstName: pendingUser.FirstName,
 				LastName:  pendingUser.LastName,
+				VerificationStatus: "incomplete",
 			}
 
 			if err := s.doctorRepo.CreateDoctor(tx, doctor); err != nil {
