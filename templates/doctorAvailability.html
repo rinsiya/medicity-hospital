@@ -1,78 +1,274 @@
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Manage Availability | MediCity</title>
-  <link rel="stylesheet" href="/static/css/stylesheet.css">
+  <title>MediCity — Doctor Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <link rel="stylesheet" href="/static/css/dashboard.css">
 </head>
 <body>
-  <div class="dashboard">
+  <div class="dashboard-shell">
     <aside class="sidebar">
-      <a class="brand" href="#" aria-label="MediCity Admin Dashboard">
-        <span class="brand-name"><b>✚</b> Medi<span>City</span></span>
-        <span class="brand-caption">Admin Dashboard</span>
+      <a class="brand" href="#dashboard" aria-label="MediCity admin dashboard">
+        <span class="brand-name"><span class="brand-cross">✚</span>MediCity</span>
+        <span class="brand-caption">Doctor Dashboard</span>
       </a>
-      <nav aria-label="Main navigation">
-        <a href="#"><span class="nav-icon">▦</span>Dashboard</a>
-        <a class="active" href="#"><span class="nav-icon">▣</span>Availability</a>
-        <a href="#"><span class="nav-icon">▢</span>Appointments</a>
-        <a href="#"><span class="nav-icon">♟</span>Patients</a>
-        <a href="#"><span class="nav-icon">▧</span>Wallet</a>
-        <a href="#"><span class="nav-icon">▧</span>Messages</a>
-        <a href="#"><span class="nav-icon">▧</span>Reviews</a>
-        <a href="#"><span class="nav-icon">▣</span>Bank Account</a>
+      <nav class="nav-list" aria-label="Main navigation">
+        <a class="nav-link " href="/doctor/dashboard"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg>Dashboard</a>
+        <a class="nav-link" href="/doctor/appointments"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h3M8 17h6"/></svg>Appointments</a>
+        <a class="nav-link active" href="#availability"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M12 12v4l2.5 1.5"/></svg>Availability</a>
+        <a class="nav-link" href="/doctor/patients"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16 4.5a3.5 3.5 0 0 1 0 6.8M17 15h1a3 3 0 0 1 3 3v2"/></svg>Patients</a>
+        <a class="nav-link" href="/doctor/wallet"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M7 5V3h12v2M15.5 14h2"/><circle cx="15" cy="14" r=".5"/></svg>Wallet</a>
+        <a class="nav-link" href="/doctor/messages"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2 1.2-4.2A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>Messages</a>
+        <a class="nav-link" href="/doctor/reviews"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>Reviews</a>
+        <a class="nav-link" href="/doctor/bank"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-5 9 5H3ZM5 10v8M9 10v8M15 10v8M19 10v8M3 21h18M4 18h16"/></svg>Bank Account</a>
       </nav>
-      <a class="logout" href="#"><span>⇥</span>Logout</a>
     </aside>
 
-    <main class="main-area">
+  <main class="main-content" id="dashboard">
       <header class="topbar">
-        <div class="search-tools">
-          <button class="select-patient" type="button">Patient Name <span>⌄</span></button>
-          <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search patient records..." aria-label="Search patient records"></label>
+        <div class="search-control">
+          <label class="sr-only" for="search">Search patient records</label>
+          <select aria-label="Search category"><option>Patient Name</option><option>Appointment ID</option></select>
+          <span class="search-divider"></span>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="search" type="search" placeholder="Search patient records...">
         </div>
-        <div class="doctor-tools">
-          <button class="notification" aria-label="Notifications" type="button">♧<i></i></button>
-          <div class="doctor-info"><strong>Dr. Aris Thorne</strong><span>SENIOR CONSULTANT</span></div>
-          <div class="avatar" aria-hidden="true">AT</div>
+        <div class="topbar-right"> 
+           <div class="notification-wrapper">
+                    <button class="icon-btn" id="notifBtn" aria-label="Notifications">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="notification-badge"></span>
+                    </button>
+                    <div class="notif-dropdown" id="notifDropdown">
+                        <div class="notif-header">
+                            <h4>Notifications</h4>
+                            <span class="unread-count">1 New</span>
+                        </div>
+                        <ul class="notif-list">
+                            <li class="notif-item unread">
+                                <i class="fa-solid fa-shield-halved notif-icon yellow"></i>
+                                <div class="notif-content">
+                                    <p><strong>Verification Pending:</strong> Your medical board review is currently in progress.</p>
+                                    <span class="notif-time">10 mins ago</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+<div class="doctor-profile">
+            <div class="doctor-copy"><strong>Dr.{{.doctor.FirstName}} {{.doctor.LastName}}</strong><span>{{.doctor.ProfessionalRole}}</span></div>
+            <div class="avatar" aria-label="Doctor profile photo"> 
+              <img class="avatar" aria-label="Doctor profile photo" src="{{.profilePhoto}}" alt="Dr.{{.doctor.FirstName}} {{.doctor.LastName}}" id="profileAvatarImg">
+</div>
+          </div>
         </div>
       </header>
-
       <section class="content">
-        <div class="page-heading">
+
+      <section class="welcome-row">
+        <div>
+        <h1>Manage Availability</h1>
+        <p class="subtitle">Set your working hours for next week. No appointments will schedule unless mark available time slots.</p>
+            <p class="availability-warning">Always be cautious about marking availability</p>
+      </div>
+        <div class="today-date">
+          <span class="date-icon">▣</span>
           <div>
-            <h1>Manage Availability</h1>
-            <p>Set your working hours for next week. No appointments will schedule unless mark available time slots.</p>
-            <p class="warning">Always be cautious about marking availability</p>
-          </div>
-          <div class="today"><span>▦</span><div><small>TODAY'S DATE</small><strong>Oct 24, 2024</strong></div></div>
-        </div>
+             <strong id="todayFullDate"></strong>
+            <span id="todayWeekday"></span>
 
-        <form class="availability-form">
-          <label class="field date-field"><span>Date</span><input type="text" value="10/24/2024" aria-label="Date"></label>
+          </div></div></section>
+
+
+
+        
+      <section class="schedule-panel" id="availability" aria-labelledby="schedule-heading">
+<h4> Add you free time slot here : </h2>
+<div id="toastContainer"></div>
+<div class="warning" id="formError"></div>
+  <form id="saveTimeSlotForm" class="availability-form" action="/doctor/saveTimeSlot" method="post">
+          <div class="form-field date-field">
+            <label for="availability-date">Date</label>
+            <input id="availability-date" name="date" type="date">
+          </div>
           <div class="time-fields">
-            <label class="field"><span>From</span><input type="text" value="08:00 AM" aria-label="From"></label>
-            <label class="field"><span>To</span><input type="text" value="05:00 PM" aria-label="To"></label>
+            <div class="form-field"><label for="time-from">From</label>
+              <input id="time-from" name="from" type="time"></div>
+            <div class="form-field"><label for="time-to">To</label>
+              <input id="time-to" name="to" type="time"></div>
           </div>
-          <button class="add-button" type="button"><span>＋</span> Add Range</button>
+          <button class="add-range-button" type="submit" id="submitBtn"><span aria-hidden="true">＋</span> Add Time slot</button>
         </form>
+</section>
 
-        <section class="slots-card" aria-labelledby="slots-heading">
-          <h2 id="slots-heading"><span>▢</span> Available Time Slots</h2>
+        <section class="slots-card schedule-panel" aria-labelledby="slots-heading">
+          <h2 id="slots-heading"> Available Time Slots</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Date</th><th>Available Time Slot</th></tr></thead>
-              <tbody>
-                <tr><td>Oct 24, 2024</td><td>08:00 AM - 10:00 AM</td></tr>
-                <tr><td>Oct 24, 2024</td><td>02:00 PM - 03:30 PM</td></tr>
-                <tr><td>Oct 25, 2024</td><td>09:00 AM - 11:00 AM</td></tr>
-              </tbody>
-            </table>
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Start time</th>
+      <th>End time</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{range .slots}}
+    <tr>
+      <td>{{.Date.Format "2006-01-02"}}</td>
+      <td>{{.StartTime.Format "15:04"}}</td>
+      <td>{{.EndTime.Format "15:04"}}</td>
+      <td>{{.Status}}</td>
+    </tr>
+    {{else}}
+    <tr>
+      <td colspan="4">No time slots found.</td>
+    </tr>
+    {{end}}
+  </tbody>
+</table>
           </div>
         </section>
       </section>
     </main>
   </div>
+  <script>
+
+document.addEventListener('DOMContentLoaded', () => {
+
+const toastContainer = document.getElementById("toastContainer")
+ const today = new Date();
+
+  document.getElementById('todayWeekday').textContent =
+    new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(today);
+
+  document.getElementById('todayFullDate').textContent =
+    new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    }).format(today);
+
+
+
+ const dateInput = document.getElementById("availability-date");
+const fromInput = document.getElementById("time-from");
+const toInput = document.getElementById("time-to");
+
+function formatDate(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function formatTime(date) {
+  return `${String(date.getHours()).padStart(2, "0")}:${String(
+    date.getMinutes()
+  ).padStart(2, "0")}`;
+}
+
+function updateMinimums() {
+  const earliest = new Date(Date.now() + 2 * 60 * 60 * 1000);
+  const earliestDate = formatDate(earliest);
+  const earliestTime = formatTime(earliest);
+
+  dateInput.min = earliestDate;
+
+  if (dateInput.value === earliestDate) {
+    fromInput.min = earliestTime;
+  } else {
+    fromInput.min = "00:00";
+  }
+
+  toInput.min = fromInput.value || fromInput.min;
+}
+
+dateInput.addEventListener("change", updateMinimums);
+fromInput.addEventListener("change", updateMinimums);
+updateMinimums();
+
+   const saveTimeSlotForm = document.getElementById("saveTimeSlotForm");
+const submitBtn = document.getElementById("submitBtn");
+
+saveTimeSlotForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  // Run your client-side date/time checks before sending.
+  updateMinimums();
+
+  if (!saveTimeSlotForm.reportValidity()) return;
+
+  const originalBtnHTML = submitBtn.innerHTML;
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+    updateMinimums();
+
+  try {
+    
+    const response = await fetch("/doctor/saveTimeSlot", {
+      method: "POST",
+      credentials: "include",
+      body: new FormData(saveTimeSlotForm),
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Could not save time slot. Try again.");
+    }
+
+    showToast(data.message || "Time slot saved.", "success");
+    saveTimeSlotForm.reset();
+    updateMinimums();
+  } catch (error) {
+    showToast(error.message || "Failed to save time slot.", "error");
+  } finally {
+    submitBtn.innerHTML = originalBtnHTML;
+    submitBtn.disabled = false;
+    dateInput.addEventListener("change", updateMinimums);
+fromInput.addEventListener("change", updateMinimums);
+    updateMinimums();
+  }
+});
+function showToast(message, type = "success") {
+
+    const container =
+        document.getElementById("toastContainer");
+
+    if (!container) {
+        return;
+    }
+
+    const toast =
+        document.createElement("div");
+
+    toast.className =
+        `toast ${type}`;
+
+    toast.textContent = message;
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.remove();
+    }, 4000);
+}
+
+
+
+
+
+});
+  </script>
+  <script src="/static/script/script.js"></script>
 </body>
 </html>

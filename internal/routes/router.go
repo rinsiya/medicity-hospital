@@ -154,7 +154,9 @@ func SetupRoutes(router *gin.Engine) {
 		doctor.POST("/updateProfilePhoto", doctorHandler.UpdateDoctorProfilePhoto)
 		doctor.GET("/recentAppointment", appointmentHandler.GetRecentAppointmentsForDoctor)
 		doctor.GET("/appointments", appointmentHandler.GetDoctorAppointments)
-		doctor.GET("/appointments/:appointment_id", doctorHandler.GetAppointmentDetails)
+		doctor.GET("/appointments/:appointment_id", doctorHandler.ShowAppointmentDetails)
+		doctor.GET("/availability", doctorHandler.GetUpcomingTimeSlots)
+		doctor.POST("/saveTimeSlot", doctorHandler.CreateTimeSlot)
 	}
 
 }

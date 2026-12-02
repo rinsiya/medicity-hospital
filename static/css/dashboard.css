@@ -89,7 +89,8 @@ td { height: 48px; border-bottom: 1px solid #f0f2f4; color: #5c6268; font-size: 
 .pending { color: #646c64; background: #edf0ed; }
 .more-button { width: 25px; height: 28px; border: 0; color: #435049; background: transparent; font-size: 18px; cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-
+.today-date { align-self:flex-start; }
+.today-date { display:flex; align-items:center; gap:9px; padding:8px 11px; border:1px solid #d6ded8; border-radius:8px; background:#f1f5f2; }.date-icon { font-size:17px; }.today-date span { display:block; color:#626c78; font-size:8px; text-transform:uppercase; }.today-date strong { display:block; color:#18283d; font-size:11px; }
 @media (max-width: 760px) {
   .dashboard-shell { grid-template-columns: 1fr; min-height: 100vh; overflow: visible; }
   .sidebar { border-right: 0; border-bottom: 1px solid #d8dee8; }
@@ -120,4 +121,62 @@ td { height: 48px; border-bottom: 1px solid #f0f2f4; color: #5c6268; font-size: 
   .stat-card { padding: 11px; }
   .wallet-card { padding: 12px; }
   .schedule-header { padding-inline: 1px; }
+}
+
+/* Page-specific styles for Manage Availability. Shared dashboard rules above
+   are reused directly from the supplied stylesheet. */
+.sidebar { min-height: 100vh; display: flex; flex-direction: column; }
+.nav-list { gap: 7px; }
+.logout-link { display: flex; align-items: center; gap: 10px; min-height: 42px; margin: auto 16px 13px; padding: 0 10px; border-top: 1px solid var(--line); color: #d22e31; font-size: 11px; text-decoration: none; }
+.availability-page { padding: 20px 10px 24px; }
+.availability-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 74px; }
+.availability-heading h1 { color: #064322; font-size: clamp(25px, 3vw, 34px); }
+.page-description { margin: 3px 0 0; color: #69736e; font-size: 11px; }
+.availability-warning { margin: 2px 0 0; color: #e33a3d; font-size: 10px; }
+.date-badge { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; padding: 9px 11px; border: 1px solid #d4ddd6; border-radius: 10px; background: #f1f5f1; }
+.date-badge .small-icon { color: #164d32; }
+.notification-wrapper{position:relative}
+.icon-btn{position:relative;width:40px;height:40px;border:0;background:transparent;color:#47564e;font-size:17px}
+.notification-badge{position:absolute;right:7px;top:7px;width:7px;height:7px;border-radius:50%;background:#d20c10}
+.btn-signout{background:#cf0808;color:white;border:0;border-radius:6px;padding:10px 18px;font-size:18px;font-weight:700;box-shadow:0 2px 4px #0001}
+.notif-dropdown{display:none;position:absolute;z-index:20;right:0;top:48px;width:310px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:15px}
+.notification-wrapper:focus-within .notif-dropdown{display:block}.notif-header{display:flex;justify-content:space-between;align-items:center}.notif-header h4{margin:0}.unread-count{color:var(--green);font-size:11px}.notif-list{list-style:none;padding:0;margin:10px 0 0}.notif-item{display:flex;gap:10px;padding:12px 0;border-top:1px solid #edf0ee}.notif-content p{font-size:12px;margin:0}.notif-time{font-size:10px;color:var(--muted)}.notif-icon{padding-top:3px;color:var(--green)}
+
+.date-badge span { display: grid; gap: 2px; }
+.date-badge small { color: #657068; font-size: 8px; font-weight: 600; }
+.date-badge strong { color: #1d2921; font-size: 10px; }
+.availability-form { margin-top: 22px; padding: 0 0 4px; }
+.form-field { display: grid; gap: 5px; }
+.form-field label { color: #465149; font-size: 9px; font-weight: 600; }
+.form-field input { width: 100%; height: 34px; padding: 0 11px; border: 1px solid #d1d9d3; border-radius: 6px; outline-color: #07502b; color: #343d38; background: #f2f4f4; font: 400 10px "DM Sans", Arial, sans-serif; }
+.date-field { width: min(290px, 100%); }
+.time-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(530px, 100%); margin-top: 17px; }
+.add-range-button { display: inline-flex; align-items: center; gap: 6px; height: 34px; margin-top: 20px; padding: 0 13px; border: 0; border-radius: 6px; color: #fff; background: #07502b; font: 500 10px "DM Sans", Arial, sans-serif; cursor: pointer; }
+.add-range-button:hover { background: #063f23; }
+.add-range-button span { font-size: 14px; }
+.availability-slots { margin-top: 20px; padding: 18px 18px 17px; border-radius: 10px; }
+.availability-slots .schedule-header { padding: 0 0 14px; }
+.availability-slots .schedule-header h2 { gap: 7px; color: #20272d; font-weight: 500; }
+.small-icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.availability-slots table { border: 1px solid #d7ded8; border-radius: 5px; overflow: hidden; }
+.availability-slots th { height: 30px; border-bottom: 1px solid #d7ded8; text-align: center; text-transform: none; letter-spacing: 0; }
+.availability-slots th:first-child, .availability-slots td:first-child { padding-left: 0; width: 42%; text-align: center; }
+.availability-slots td { height: 39px; border-bottom: 1px solid #d7ded8; color: #39413d; font-size: 10px; }
+.availability-slots tbody tr:last-child td { border-bottom: 0; }
+.availability-slots td.time-upcoming { color: #064322; font-size: 10px; }
+@media (max-width: 760px) {
+  .availability-page { padding: 15px 2px 20px; }
+  .availability-heading { align-items: flex-start; }
+  .availability-heading h1 { font-size: clamp(23px, 6vw, 30px); }
+  .page-description { max-width: 480px; line-height: 1.45; }
+  .availability-form { margin-top: 18px; }
+  .date-badge { padding: 7px; }
+  .date-badge small { font-size: 7px; }
+  .date-badge strong { font-size: 9px; }
+  .availability-slots { padding: 15px 12px 12px; }
+}
+@media (max-width: 430px) {
+  .availability-heading { flex-direction: column; gap: 10px; }
+  .date-badge { align-self: flex-start; }
+  .time-fields { gap: 8px; }
 }

@@ -2,6 +2,8 @@ package service
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"medicity/database"
 	"medicity/internal/dto"
 	"medicity/internal/models"
@@ -32,10 +34,12 @@ type DoctorService interface {
 		now time.Time,
 		location *time.Location,
 	) (repository.WalletDashboard, error)
-		GetAppointmentDetailsByID(
+	GetAppointmentDetailsByID(
 		ctx context.Context,
 		appointmentID int64,
-	) (*models.Appointment, error)
+	) (*models.Appointment, *models.Patient, error)
+	CreateTimeSlot(doctorID uint, date string, from string, to string) (*models.DoctorTimeSlot, error)
+	GetUpcomingTimeSlots(doctorID uint) ([]models.DoctorTimeSlot, error)
 }
 
 type doctorService struct {
@@ -56,10 +60,18 @@ func NewDoctorService(doctorRepo repository.DoctorRepository, userRepo repositor
 	}
 }
 
+func (s *doctorService) GetUpcomingTimeSlots(doctorID uint) ([]models.DoctorTimeSlot, error) {
+	if doctorID == 0 {
+		return nil, errors.New("invalid doctor ID")
+	}
+
+	return s.doctorRepo.GetUpcomingTimeSlots(doctorID)
+}
+
 func (s *doctorService) GetAppointmentDetailsByID(
 	ctx context.Context,
 	appointmentID int64,
-) (*models.Appointment, error) {
+) (*models.Appointment, *models.Patient, error) {
 	return s.doctorRepo.GetAppointmentDetailsByID(ctx, appointmentID)
 }
 func (s *doctorService) GetWalletDashboard(
@@ -69,6 +81,55 @@ func (s *doctorService) GetWalletDashboard(
 ) (repository.WalletDashboard, error) {
 	return s.doctorRepo.GetWalletDashboard(doctorID, now, location)
 }
+
+func (s *doctorService) CreateTimeSlot(doctorID uint, dateInput string,
+	startInput string, endInput string) (*models.DoctorTimeSlot, error) {
+	if doctorID == 0 {
+		return nil, errors.New("doctor ID is required")
+	}
+
+	date, err := time.Parse("2006-01-02", dateInput)
+	if err != nil {
+		return nil, fmt.Errorf("invalid date: expected YYYY-MM-DD: %w", err)
+	}
+
+	startTime, err := time.Parse("15:04", startInput)
+	if err != nil {
+		return nil, fmt.Errorf("invalid start time: expected HH:MM: %w", err)
+	}
+
+	endTime, err := time.Parse("15:04", endInput)
+	if err != nil {
+		return nil, fmt.Errorf("invalid end time: expected HH:MM: %w", err)
+	}
+
+	if !startTime.Before(endTime) {
+		return nil, errors.New("start time must be earlier than end time")
+	}
+
+	slot := &models.DoctorTimeSlot{
+		DoctorID:  doctorID,
+		Date:      date,
+		StartTime: startTime,
+		EndTime:   endTime,
+		Status:    models.SlotAvailable,
+	}
+
+	logger.Log.Info(
+		"saving time slot",
+		zap.Uint("doctor_id", slot.DoctorID),
+		zap.Time("date", slot.Date),
+		zap.Time("start_time", slot.StartTime),
+		zap.Time("end_time", slot.EndTime),
+		zap.String("status", string(slot.Status)),
+	)
+	if err := s.doctorRepo.CreateTimeSlot(slot); err != nil {
+		return nil, fmt.Errorf("save time slot: %w", err)
+	}
+
+	return slot, nil
+}
+
 func (s *doctorService) GetDashboardData(doctorID uint) (repository.DoctorDashboardStats, error) {
 	return s.appointmentRepo.GetDashboardStats(doctorID, time.Now(), time.Local) // Use the app's configured timezone.
 

@@ -14,10 +14,10 @@ const (
 type Appointment struct {
 	AppointmentID uint `gorm:"primaryKey;column:appointment_id"`
 
-	PatientID uint `gorm:"not null;index"`
-	DoctorID  uint `gorm:"not null;index"`
-	DateTime time.Time `gorm:"not null"`
-	SlotID    uint `gorm:"not null;uniqueIndex"`
+	PatientID uint      `gorm:"not null;index"`
+	DoctorID  uint      `gorm:"not null;index"`
+	DateTime  time.Time `gorm:"not null"`
+	SlotID    uint      `gorm:"not null;uniqueIndex"`
 
 	// Store the consultation fee charged at the time of booking.
 	ConsultationFee int `gorm:"not null"`
@@ -34,13 +34,5 @@ type Appointment struct {
 	UpdatedAt time.Time `gorm:"autoUpdateTime"`
 
 	CompletedAt *time.Time
-	
-	// Patient Patient `gorm:"foreignKey:PatientID;references:PatientID"`
-	// Doctor  Doctor  `gorm:"foreignKey:DoctorID;references:DoctorID"`
-	// Slot    DoctorTimeSlot `gorm:"foreignKey:SlotID;references:SlotID"`
-
-	// Payment               *Payment               `gorm:"foreignKey:AppointmentID"`
-	// Prescription          *Prescription          `gorm:"foreignKey:AppointmentID"`
-	// CancelledAppointment  *CancelledAppointment  `gorm:"foreignKey:AppointmentID"`
-	// Refund                *Refund                `gorm:"foreignKey:AppointmentID"`
+	//Patient     Patient `gorm:"foreignKey:PatientID;references:PatientID"`
 }

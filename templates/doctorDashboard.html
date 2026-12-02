@@ -7,7 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/dashboardd.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
 </head>
 <body>
   <div class="dashboard-shell">
@@ -38,8 +40,28 @@
           <input id="search" type="search" placeholder="Search patient records...">
         </div>
         <div class="topbar-right">
-          <button class="icon-button notification" aria-label="Notifications">♧<span class="notification-dot"></span></button>
-          <div class="doctor-profile">
+            <div class="notification-wrapper">
+                    <button class="icon-btn" id="notifBtn" aria-label="Notifications">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="notification-badge"></span>
+                    </button>
+                    <div class="notif-dropdown" id="notifDropdown">
+                        <div class="notif-header">
+                            <h4>Notifications</h4>
+                            <span class="unread-count">1 New</span>
+                        </div>
+                        <ul class="notif-list">
+                            <li class="notif-item unread">
+                                <i class="fa-solid fa-shield-halved notif-icon yellow"></i>
+                                <div class="notif-content">
+                                    <p><strong>Verification Pending:</strong> Your medical board review is currently in progress.</p>
+                                    <span class="notif-time">10 mins ago</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+  <div class="doctor-profile">
             <div class="doctor-copy"><strong>Dr.{{.doctor.FirstName}} {{.doctor.LastName}}</strong><span>{{.doctor.ProfessionalRole}}</span></div>
             <div class="avatar" aria-label="Doctor profile photo"> 
               <img class="avatar" aria-label="Doctor profile photo" src="{{.profilePhoto}}" alt="Dr.{{.doctor.FirstName}} {{.doctor.LastName}}" id="profileAvatarImg">

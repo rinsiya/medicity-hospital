@@ -34,135 +34,201 @@ func NewDoctorHandler(
 	}
 }
 
+func (h *doctorHandler) GetUpcomingTimeSlots(c *gin.Context) {
+
+	logger.Log.Info("Doctor availability page requested")
+
+	userID, err := getUserID(c)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to get doctor ID",
+			zap.String("role", "doctor"),
+			zap.Uint("doctorID", userID),
+			zap.Error(err),
+		)
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+	doctorID, err := getDoctorID(c)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to get doctor ID",
+			zap.String("role", "doctor"),
+			zap.Uint("doctorID", doctorID),
+			zap.Error(err),
+		)
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+	logger.Log.Info("loading doctors time slots",
+		zap.Uint("doctorID", doctorID), zap.Uint("userID", userID))
+
+	slots, err := h.doctorService.GetUpcomingTimeSlots(doctorID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not fetch time slots"})
+		return
+	}
+
+	c.HTML(
+		http.StatusSeeOther,
+		"doctorAvailability.html",
+		gin.H{
+			"slots": slots,
+		},
+	)
+
+}
+
+type CreateTimeSlotRequest struct {
+	Date string `form:"date" binding:"required"`
+	From string `form:"from" binding:"required"`
+	To   string `form:"to" binding:"required"`
+}
+
+func (h *doctorHandler) CreateTimeSlot(c *gin.Context) {
+
+	logger.Log.Info("Doctor time slot form submitted")
+
+	var req CreateTimeSlotRequest
+
+	if err := c.ShouldBind(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	userID, err := getUserID(c)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to get doctor ID",
+			zap.String("role", "doctor"),
+			zap.Uint("doctorID", userID),
+			zap.Error(err),
+		)
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+	doctorID, err := getDoctorID(c)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to get doctor ID",
+			zap.String("role", "doctor"),
+			zap.Uint("doctorID", doctorID),
+			zap.Error(err),
+		)
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+	slot, err := h.doctorService.CreateTimeSlot(
+		doctorID,
+		req.Date,
+		req.From,
+		req.To,
+	)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusCreated, gin.H{"success": true,
+		"message": "time slot saved",
+		"slot":    slot,
+	})
+}
 
 // handler
-func (h *doctorHandler) GetAppointmentDetails(c *gin.Context) {
+
+func (h *doctorHandler) ShowAppointmentDetails(c *gin.Context) {
+
+	logger.Log.Info(
+		"fetching details of appointment",
+		zap.String("role", "doctor"),
+	)
+
+	userID, err := getUserID(c)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to get doctor ID",
+			zap.String("role", "doctor"),
+			zap.Uint("doctorID", userID),
+			zap.Error(err),
+		)
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+	doctorID, err := getDoctorID(c)
+	if err != nil {
+		logger.Log.Error(
+			"Failed to get doctor ID",
+			zap.String("role", "doctor"),
+			zap.Uint("doctorID", doctorID),
+			zap.Error(err),
+		)
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"success": false,
+			"message": "Invalid doctor ID",
+		})
+		return
+	}
+	logger.Log.Info("loading doctors home page",
+		zap.Uint("doctorID", doctorID), zap.Uint("userID", userID))
+	doctor, err := h.doctorService.GetDoctorProfile(userID)
+	if err != nil {
+
+		logger.Log.Error("error fetching users : ",
+			zap.Error(err))
+
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Something went wrong. Please try again later.",
+		})
+		return
+	}
+
+	profilePhoto := h.fileService.GetProfilePhotoByUserID(userID)
+
 	appointmentID, err := strconv.ParseInt(c.Param("appointment_id"), 10, 64)
 	if err != nil || appointmentID <= 0 {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid appointment ID"})
 		return
 	}
 
-	appointment, err := h.doctorService.GetAppointmentDetailsByID(
+	appointment, patient, err := h.doctorService.GetAppointmentDetailsByID(
 		c.Request.Context(),
 		appointmentID,
 	)
 	if err != nil {
-		// Replace this with your project's not-found error handling if available.
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not load appointment"})
 		return
 	}
 
 	c.HTML(http.StatusOK, "doctorAppointmentDetails.html", gin.H{
-		"appointment": appointment,
-		"patient":     appointment.Patient,
+		"appointment":  appointment,
+		"patient":      patient,
+		"doctor":       doctor,
+		"profilePhoto": profilePhoto.SecureURL,
+
+		// "todayAppointments":     stats.TodayAppointments,
+		// "pendingAppointments":   stats.PendingAppointments,
+		// "cancelledAppointments": stats.CancelledAppointments,
+		// "newPatients":           stats.NewPatients,
+		// "wallet":                result,
 	})
-
-	logger.Log.Info(
-		"Doctor home request started",
-		zap.String("role", "doctor"),
-	)
-
-	userID, err := getUserID(c)
-	if err != nil {
-		logger.Log.Error(
-			"Failed to get doctor ID",
-			zap.String("role", "doctor"),
-			zap.Uint("doctorID", userID),
-			zap.Error(err),
-		)
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"success": false,
-			"message": "Invalid doctor ID",
-		})
-		return
-	}
-	doctorID, err := getDoctorID(c)
-	if err != nil {
-		logger.Log.Error(
-			"Failed to get doctor ID",
-			zap.String("role", "doctor"),
-			zap.Uint("doctorID", doctorID),
-			zap.Error(err),
-		)
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"success": false,
-			"message": "Invalid doctor ID",
-		})
-		return
-	}
-	logger.Log.Info("loading doctors home page",
-		zap.Uint("doctorID", doctorID), zap.Uint("userID", userID))
-	doctor, err := h.doctorService.GetDoctorProfile(userID)
-	if err != nil {
-
-		logger.Log.Error("error fetching users : ",
-			zap.Error(err))
-
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Something went wrong. Please try again later.",
-		})
-		return
-
-	}
-	profilePhoto := h.fileService.GetProfilePhotoByUserID(userID)
-	
-
 }
 
-
-func (h *doctorHandler) ShowAppointmentDetails(c *gin.Context) {
-
-	logger.Log.Info(
-		"Doctor home request started",
-		zap.String("role", "doctor"),
-	)
-
-	userID, err := getUserID(c)
-	if err != nil {
-		logger.Log.Error(
-			"Failed to get doctor ID",
-			zap.String("role", "doctor"),
-			zap.Uint("doctorID", userID),
-			zap.Error(err),
-		)
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"success": false,
-			"message": "Invalid doctor ID",
-		})
-		return
-	}
-	doctorID, err := getDoctorID(c)
-	if err != nil {
-		logger.Log.Error(
-			"Failed to get doctor ID",
-			zap.String("role", "doctor"),
-			zap.Uint("doctorID", doctorID),
-			zap.Error(err),
-		)
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"success": false,
-			"message": "Invalid doctor ID",
-		})
-		return
-	}
-	logger.Log.Info("loading doctors home page",
-		zap.Uint("doctorID", doctorID), zap.Uint("userID", userID))
-	doctor, err := h.doctorService.GetDoctorProfile(userID)
-	if err != nil {
-
-		logger.Log.Error("error fetching users : ",
-			zap.Error(err))
-
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"message": "Something went wrong. Please try again later.",
-		})
-		return
-
-	}
-	profilePhoto := h.fileService.GetProfilePhotoByUserID(userID)
-	
-}
 // Doctor Signup
 
 func (h *doctorHandler) DoctorSignup(c *gin.Context) {

@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"medicity/database"
 	"medicity/internal/dto"
 	"medicity/internal/models"
@@ -31,13 +32,18 @@ type DoctorRepository interface {
 	GetAppointmentDetailsByID(
 		ctx context.Context,
 		appointmentID int64,
-	) (*models.Appointment, error)
+	) (*models.Appointment, *models.Patient, error)
+
+	CreateTimeSlot(slot *models.DoctorTimeSlot) error
+	GetUpcomingTimeSlots(doctorID uint) ([]models.DoctorTimeSlot, error)
 }
 
 type doctorRepository struct{}
+
 func NewDoctorRepository() DoctorRepository {
 	return &doctorRepository{}
 }
+
 type WalletDashboard struct {
 	AvailableBalance          int                `json:"availableBalance"`
 	TotalEarned               int                `json:"totalEarned"`
@@ -52,18 +58,101 @@ type WithdrawalSummary struct {
 	Status models.WithdrawalStatus `json:"status"`
 }
 
+func (r *doctorRepository) GetUpcomingTimeSlots(doctorID uint) ([]models.DoctorTimeSlot, error) {
+	var slots []models.DoctorTimeSlot
+	logger.Log.Info("fetching time slots")
+	today := time.Now().Format("2006-01-02")
+
+	err := database.DB.
+		Where("doctor_id = ? AND date >= ?", doctorID, today).
+		Order("date ASC, start_time ASC").
+		Find(&slots).Error
+	for _, s := range slots {
+		logger.Log.Info(
+			"generated slot",
+			zap.String("start_time", s.StartTime.Format("15:04")),
+			zap.String("end_time", s.EndTime.Format("15:04")),
+		)
+	}
+	return slots, err
+
+}
+
+func (r *doctorRepository) CreateTimeSlot(slot *models.DoctorTimeSlot) error {
+	if slot == nil {
+		return errors.New("slot is nil")
+	}
+	if !slot.StartTime.Before(slot.EndTime) {
+		return errors.New("start time must be before end time")
+	}
+
+	const slotDuration = 15*time.Minute
+
+	count := int(slot.EndTime.Sub(slot.StartTime) / slotDuration)
+	if count == 0 {
+		return nil 
+	}
+
+	slots := make([]models.DoctorTimeSlot, 0, count)
+	for i := 0; i < count; i++ {
+		start := slot.StartTime.Add(time.Duration(i) * slotDuration)
+
+		slots = append(slots, models.DoctorTimeSlot{
+			DoctorID:  slot.DoctorID,
+			Date:      slot.Date,
+			StartTime: start,
+			EndTime:   start.Add(slotDuration),
+			Status:    models.SlotAvailable,
+		})
+	}
+
+	for _, s := range slots {
+		logger.Log.Info(
+			"generated slot",
+			zap.String("start_time", s.StartTime.Format("15:04")),
+			zap.String("end_time", s.EndTime.Format("15:04")),
+		)
+	}
+	// logger.Log.Info(
+	// 	"saving time slot",
+	// 	zap.Uint("doctor_id", slot.DoctorID),
+	// 	zap.Time("date", slot.Date),
+	// 	zap.Time("start_time", slot.StartTime),
+	// 	zap.Time("end_time", slot.EndTime),
+	// 	zap.String("status", string(slot.Status)),
+	// )
+	return database.DB.Create(&slots).Error
+}
+
 func (r *doctorRepository) GetAppointmentDetailsByID(
 	ctx context.Context,
 	appointmentID int64,
-) (*models.Appointment, error) {
+) (*models.Appointment, *models.Patient, error) {
 	var appointment *models.Appointment
+	var patient *models.Patient
 
-	err := database.DB.WithContext(ctx).Preload("Patient").
+	// err := database.DB.WithContext(ctx).
+	// 	Preload("Patient").
+	// 	First(&appointment, "appointment_id = ?", appointmentID).Error
+	// if err != nil {
+	// 	return nil, nil, err
+	// }
+
+	// return appointment, appointment.Patient, nil
+
+	err := database.DB.WithContext(ctx).
 		First(&appointment, "appointment_id = ?", appointmentID).Error
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return appointment, nil
+
+	err = database.DB.WithContext(ctx).
+		First(&patient, "appointment.patient_id = ?", patient.PatientID).Error
+	if err != nil {
+		return nil, nil, err
+	}
+	return appointment, patient, nil
+
 }
 func (r *doctorRepository) GetWalletDashboard(
 	doctorID uint,
@@ -150,8 +239,6 @@ func (r *doctorRepository) GetWalletDashboard(
 
 	return result, nil
 }
-
-
 
 func (r *doctorRepository) DeleteExperience(experienceID string) error {
 	return database.DB.Delete(&models.ProfessionalExperience{}, "experience_id = ?", experienceID).Error
